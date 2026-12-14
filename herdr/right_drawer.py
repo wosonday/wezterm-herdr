@@ -70,13 +70,23 @@ FG_LINE = "\x1b[38;2;82;86;99m"
 FG_BLUE = "\x1b[38;2;138;166;201m"
 FG_GREEN = "\x1b[38;2;134;184;154m"
 FG_YELLOW = "\x1b[38;2;212;184;124m"
+FG_MOD = "\x1b[38;2;249;226;175m"
 FG_RED = "\x1b[38;2;217;124;130m"
+FG_PURP = "\x1b[38;2;203;166;247m"
+FG_PEACH = "\x1b[38;2;250;179;135m"
+FG_CYAN = "\x1b[38;2;137;220;235m"
 FG_ADD = "\x1b[38;2;166;227;161m"
-BG_ADD = "\x1b[48;2;27;46;35m"
+BG_ADD = "\x1b[48;2;24;52;36m"
+FG_ADD_BAR = "\x1b[38;2;116;214;138m"
 FG_DEL = "\x1b[38;2;243;139;168m"
-BG_DEL = "\x1b[48;2;50;28;34m"
+BG_DEL = "\x1b[48;2;58;26;36m"
+FG_DEL_BAR = "\x1b[38;2;243;112;148m"
 FG_HUNK = "\x1b[38;2;137;220;235m"
 BG_HUNK = "\x1b[48;2;32;39;48m"
+BG_BADGE_M = "\x1b[48;2;56;49;32m"
+BG_BADGE_A = "\x1b[48;2;27;52;38m"
+BG_BADGE_D = "\x1b[48;2;60;29;38m"
+BG_BADGE_R = "\x1b[48;2;30;45;58m"
 BG_SEL = "\x1b[48;2;38;40;46m"
 BG_TAB = "\x1b[48;2;44;47;54m"
 BG_HDR = "\x1b[48;2;28;29;33m"
@@ -605,15 +615,19 @@ def _format_diff_lines(raw_diff: str) -> tuple[list[str], list[int]]:
         if ln.startswith("@@"):
             in_hunk = True
             hunks.append(len(lines))
-            lines.append(f"{BG_HUNK}{FG_HUNK}{BOLD}{ln}{RST}")
-        elif not in_hunk and ln.startswith(("diff ", "index ", "--- ", "+++ ")):
-            lines.append(f"{FG_SUB}{ln}{RST}")
+            lines.append(f"{BG_HUNK}{FG_HUNK}{BOLD}▎ {ln}{RST}")
+        elif not in_hunk and ln.startswith("--- "):
+            lines.append(f"{FG_DEL}{ln}{RST}")
+        elif not in_hunk and ln.startswith("+++ "):
+            lines.append(f"{FG_ADD}{ln}{RST}")
+        elif not in_hunk and ln.startswith(("diff ", "index ")):
+            lines.append(f"{FG_PURP}{ln}{RST}")
         elif in_hunk and ln.startswith("+"):
-            lines.append(f"{BG_ADD}{FG_ADD}{ln}{RST}")
+            lines.append(f"{BG_ADD}{FG_ADD_BAR}▎{FG_ADD}{ln}{RST}")
         elif in_hunk and ln.startswith("-"):
-            lines.append(f"{BG_DEL}{FG_DEL}{ln}{RST}")
+            lines.append(f"{BG_DEL}{FG_DEL_BAR}▎{FG_DEL}{ln}{RST}")
         else:
-            lines.append(f"{FG_TEXT}{ln}{RST}")
+            lines.append(f"{FG_LINE}│{FG_TEXT}{ln}{RST}")
     return lines, hunks
 
 
@@ -713,7 +727,7 @@ def _load_file_with_git_gutter(
 
     text_lines = raw.decode("utf-8", errors="replace").splitlines()
     if is_untracked:
-        out = [f"{BG_ADD}{FG_ADD}+ {i + 1:>3} │ {ln.replace(chr(9), '    ')}{RST}" for i, ln in enumerate(text_lines[:500])]
+        out = [f"{BG_ADD}{FG_ADD_BAR}▎{FG_ADD}+ {i + 1:>3} │ {ln.replace(chr(9), '    ')}{RST}" for i, ln in enumerate(text_lines[:500])]
         return (out or [f"{FG_SUB}(empty file){RST}"], [0] if out else [])
 
     deletes_before: dict[int, list[str]] = {}
@@ -736,13 +750,13 @@ def _load_file_with_git_gutter(
                 hunks.append(len(out))
                 in_change_block = True
             for d_ln in deletes_before[idx]:
-                out.append(f"{BG_DEL}{FG_DEL}-    │ {d_ln}{RST}")
+                out.append(f"{BG_DEL}{FG_DEL_BAR}▎{FG_DEL}-    │ {d_ln}{RST}")
 
         if idx in added_lines:
             if not in_change_block:
                 hunks.append(len(out))
                 in_change_block = True
-            out.append(f"{BG_ADD}{FG_ADD}+ {idx:>2} │ {ln}{RST}")
+            out.append(f"{BG_ADD}{FG_ADD_BAR}▎{FG_ADD}+ {idx:>2} │ {ln}{RST}")
         else:
             in_change_block = False
             out.append(f"{FG_SUB}  {idx:>2} {FG_LINE}│ {FG_TEXT}{ln}{RST}")
@@ -754,7 +768,7 @@ def _load_file_with_git_gutter(
             hunks.append(len(out))
             in_change_block = True
         for d_ln in deletes_before[d_idx]:
-            out.append(f"{BG_DEL}{FG_DEL}-    │ {d_ln}{RST}")
+            out.append(f"{BG_DEL}{FG_DEL_BAR}▎{FG_DEL}-    │ {d_ln}{RST}")
 
     return (out or [f"{FG_SUB}(empty file){RST}"], hunks)
 
@@ -1035,16 +1049,16 @@ def _build_change_rows(gs: dict) -> tuple[list[dict], list[int]]:
     staged = gs["staged"]
     unstaged = gs["unstaged"]
     if not staged and not unstaged:
-        rows.append({"kind": "info", "text": f"{FG_GREEN}✓ No changes{RST}"})
+        rows.append({"kind": "info", "text": f"{FG_ADD}{BOLD}✓ Working tree clean{RST}"})
         return rows, selectable
 
     if staged:
-        rows.append({"kind": "section", "title": f"Staged ({len(staged)})", "color": FG_ADD})
+        rows.append({"kind": "section", "title": f"● Staged ({len(staged)})", "color": FG_ADD})
         for item in staged:
             selectable.append(len(rows))
             rows.append({"kind": "item", "item": item})
     if unstaged:
-        rows.append({"kind": "section", "title": f"Changes ({len(unstaged)})", "color": FG_YELLOW})
+        rows.append({"kind": "section", "title": f"● Changes ({len(unstaged)})", "color": FG_MOD})
         for item in unstaged:
             selectable.append(len(rows))
             rows.append({"kind": "item", "item": item})
@@ -1256,7 +1270,11 @@ def cmd_view(focus: str, pane_id: str | None, cwd: str, once: bool) -> int:
             padded = sliced + [""] * max(0, view_h - len(sliced))
             rows = ["\x1b[H", _clip_ansi(hdr, width) + "\x1b[K", rule + "\x1b[K"]
             rows.extend(_clip_ansi(ln, width) + "\x1b[K" for ln in padded)
-            p_foot = "Wheel/↑↓:scroll n/N:hunk d:diff Esc:back" if preview_hunks else "Wheel/↑↓:scroll Esc:back q:close"
+            mode_hint = "d:file" if preview_mode == "diff" else ("d:diff" if preview_ctx.get("item") else "")
+            if preview_hunks:
+                p_foot = f"↑↓:scroll n/N:hunk({len(preview_hunks)}) {mode_hint} Esc:back".replace("  ", " ")
+            else:
+                p_foot = "Wheel/↑↓:scroll Esc:back q:close"
             rows.append(_clip_ansi(f"{FG_SUB}{p_foot}{RST}", width) + "\x1b[K")
             return "\r\n".join(rows)
 
@@ -1309,16 +1327,35 @@ def cmd_view(focus: str, pane_id: str | None, cwd: str, once: bool) -> int:
                         f_rows.append(f"{row_bg}{indent}  {FG_TEXT}{_clip(node['name'], max(3, width - len(indent) - 3))}{RST}")
         f_rows.extend([""] * max(0, files_h - len(f_rows)))
 
-        ab = ""
+        sum_add = sum(it["add"] for it in git_state["staged"] + git_state["unstaged"])
+        sum_rem = sum(it["rem"] for it in git_state["staged"] + git_state["unstaged"])
+        br_name = git_state["branch"]
+        tot_vis = (f" +{sum_add}" if sum_add else "") + (f" -{sum_rem}" if sum_rem else "")
+        ab_vis = (f" ↑{git_state['ahead']}" if git_state["ahead"] else "") + (f" ↓{git_state['behind']}" if git_state["behind"] else "")
+        br_max = max(0, width - 12 - len(tot_vis) - len(ab_vis))
+        br_seg = f"{FG_PURP}{BOLD} {_clip(br_name, br_max)}{RST}{c_bg}" if br_name and br_max >= 3 else ""
+        ab_seg = ""
         if git_state["ahead"]:
-            ab += f" ↑{git_state['ahead']}"
+            ab_seg += f"{FG_CYAN} ↑{git_state['ahead']}{RST}{c_bg}"
         if git_state["behind"]:
-            ab += f" ↓{git_state['behind']}"
-        br_txt = f"{git_state['branch']}{ab}".strip()
-        c_hdr = f"{c_bg}{BOLD}{c_fg} CHANGES {RST}{c_bg} {FG_SUB}{_clip(br_txt, max(0, width - 12))}{RST}"
+            ab_seg += f"{FG_PEACH} ↓{git_state['behind']}{RST}{c_bg}"
+        tot_seg = ""
+        if sum_add:
+            tot_seg += f"{FG_ADD} +{sum_add}{RST}{c_bg}"
+        if sum_rem:
+            tot_seg += f"{FG_DEL} -{sum_rem}{RST}{c_bg}"
+        c_hdr = f"{c_bg}{BOLD}{c_fg} CHANGES {RST}{c_bg} {br_seg}{ab_seg}{tot_seg}{RST}"
 
         clamp_changes(changes_h)
         active_row = change_sel_rows[sel["changes"]] if change_sel_rows else -1
+        badge_styles = {
+            "M": (FG_MOD, BG_BADGE_M),
+            "A": (FG_ADD, BG_BADGE_A),
+            "?": (FG_ADD, BG_BADGE_A),
+            "D": (FG_DEL, BG_BADGE_D),
+            "R": (FG_CYAN, BG_BADGE_R),
+            "U": (FG_DEL, BG_BADGE_D),
+        }
         c_rows: list[str] = []
         for r_idx in range(scroll["changes"], min(len(change_rows), scroll["changes"] + changes_h)):
             entry = change_rows[r_idx]
@@ -1328,25 +1365,32 @@ def cmd_view(focus: str, pane_id: str | None, cwd: str, once: bool) -> int:
                 c_rows.append(f"{entry['color']}{BOLD}{entry['title']}{RST}")
             else:
                 it = entry["item"]
-                b_col = {"M": FG_YELLOW, "A": FG_ADD, "?": FG_ADD, "D": FG_DEL, "R": FG_BLUE, "U": FG_DEL}.get(it["code"], FG_TEXT)
-                act_btn = f"{FG_DEL}[-]{RST}" if it["staged"] else f"{FG_ADD}[+]{RST}"
+                b_fg, b_bg = badge_styles.get(it["code"], (FG_TEXT, BG_TAB))
+                act_btn = f"{FG_DEL}{BOLD}[-]{RST}" if it["staged"] else f"{FG_ADD}{BOLD}[+]{RST}"
                 add_s = f"+{it['add']}" if it["add"] else ""
                 del_s = f"-{it['rem']}" if it["rem"] else ""
                 stat_parts = [p for p in (add_s, del_s) if p]
                 stat_vis = (" " + " ".join(stat_parts)) if stat_parts else ""
-                if width - 7 - len(stat_vis) < 6:
+                if width - 8 - len(stat_vis) < 6:
                     stat_vis = ""
                     add_s = del_s = ""
-                name_w = max(3, width - 7 - len(stat_vis))
+                name_w = max(3, width - 8 - len(stat_vis))
                 row_bg = BG_SEL if (active_panel == "changes" and r_idx == active_row) else ""
+                disp_path = _clip(it["path"], name_w)
+                pad_spaces = " " * max(0, name_w - len(disp_path))
+                if "/" in disp_path:
+                    parent, base = disp_path.rsplit("/", 1)
+                    path_seg = f"{FG_SUB}{parent}/{FG_TEXT}{BOLD}{base}{RST}{row_bg}{pad_spaces}"
+                else:
+                    path_seg = f"{FG_TEXT}{BOLD}{disp_path}{RST}{row_bg}{pad_spaces}"
                 stat_col = ""
                 if add_s:
                     stat_col += f" {FG_ADD}{add_s}{RST}{row_bg}"
                 if del_s:
                     stat_col += f" {FG_DEL}{del_s}{RST}{row_bg}"
                 c_rows.append(
-                    f"{row_bg}{b_col}{BOLD}{it['code']}{RST}{row_bg} "
-                    f"{FG_TEXT}{_clip(it['path'], name_w):<{name_w}}"
+                    f"{b_bg}{b_fg}{BOLD} {it['code']} {RST}{row_bg} "
+                    f"{path_seg}"
                     f"{stat_col} {act_btn}"
                 )
         c_rows.extend([""] * max(0, changes_h - len(c_rows)))

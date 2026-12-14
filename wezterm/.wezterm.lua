@@ -239,51 +239,11 @@ local function logical_width(window)
     return w
 end
 
-local function bar_metrics(w)
-    if w >= 2100 then
-        return 12.0, 40
-    elseif w >= 1700 then
-        return 11.0, 36
-    elseif w >= 1050 then
-        return BASE_BAR_FONT_SIZE, 32
-    elseif w >= 950 then
-        return 10.0, 28
-    elseif w >= 640 then
-        return 9.5, 24
-    end
-    return 9.5, 16
-end
-
--- Preserve unrelated overrides (opacity, terminal font) and avoid reload recursion
-local function sync_bar_scale(window)
-    local w = logical_width(window)
-    if not w then return end
-
-    local size, cap = bar_metrics(w)
-    local o = window:get_config_overrides() or {}
-    local frame = o.window_frame or {}
-
-    if frame.font_size == size
-        and o.tab_max_width == cap
-        and o.command_palette_font_size == size then
-        return
-    end
-
-    for k, v in pairs(make_window_frame(size)) do
-        if frame[k] == nil then
-            frame[k] = v
-        end
-    end
-    frame.font_size = size
-
-    o.window_frame = frame
-    o.tab_max_width = cap
-    o.command_palette_font_size = size
-    window:set_config_overrides(o)
-end
-
-wezterm.on('window-resized', sync_bar_scale)
-wezterm.on('window-config-reloaded', sync_bar_scale)
+-- Avoid calling set_config_overrides on window_frame during drag/DPI transitions
+-- so Windows WM_DPICHANGED handles cross-monitor scaling cleanly.
+wezterm.on('window-resized', function(window, _)
+    logical_width(window)
+end)
 
 -- Shared layout policy for tab titles and status density
 local function bar_layout(w, n)
@@ -453,36 +413,33 @@ local function update_bar_status(window)
     -- Match the actual focused or unfocused titlebar
     local bg = window:is_focused() and C.mantle or C.crust
 
-    -- LEFT STATUS (compact workspace tag only on spacious windows when non-default)
-    local workspace = window:active_workspace()
-    local left = ''
-    if level == 4 and workspace ~= '' and workspace ~= 'default' then
-        left = wezterm.format({
-            { Background = { Color = bg } },
-            { Foreground = { Color = C.subtext0 } },
-            { Text = '  ' .. shorten(workspace:gsub('%c', ' '), 12) .. '  ·  ' },
-        })
-    end
-    window:set_left_status(left)
-
-    -- RIGHT STATUS (flat Graphite badges with titlebar-colored gaps)
-    local items = {}
-    local function segment(fill, fg, text)
-        table.insert(items, { Background = { Color = fill } })
-        table.insert(items, { Foreground = { Color = fg } })
-        table.insert(items, { Text = text })
+    local function push_seg(tbl, fill, fg, text, bold)
+        table.insert(tbl, { Background = { Color = fill } })
+        table.insert(tbl, { Foreground = { Color = fg } })
+        table.insert(tbl, { Attribute = { Intensity = bold and 'Bold' or 'Normal' } })
+        table.insert(tbl, { Text = text })
     end
 
-    local pad = level >= 3 and '  ' or ' '
-    local function badge(fg, text, fill)
-        segment(bg, bg, ' ')
-        segment(fill or C.surface0, fg, pad .. text .. pad)
+    -- LEFT STATUS: KEY alert (pill) + borderless Battery, Date, Time (before tabs)
+    local left_items = {}
+    local function left_item(fg, text, bold, fill)
+        if #left_items > 0 then
+            push_seg(left_items, bg, bg, '  ', false)
+        else
+            push_seg(left_items, bg, bg, ' ', false)
+        end
+        if fill then
+            local pad = level >= 3 and '  ' or ' '
+            push_seg(left_items, fill, fg, pad .. text .. pad, bold)
+        else
+            push_seg(left_items, bg, fg, text, bold)
+        end
     end
 
     local key = window:active_key_table()
     if key then
-        local label = level >= 3 and ('KEY  ' .. shorten(key, 10)) or 'KEY'
-        badge(C.crust, label, STATUS.key)
+        local label = level >= 3 and shorten(key, 10) or 'KEY'
+        left_item(C.crust, icon('md_keyboard', 'KEY') .. ' ' .. label, true, STATUS.key)
     end
 
     if level >= 2 then
@@ -495,24 +452,41 @@ local function update_bar_status(window)
         if battery then
             local pct = math.floor(battery.state_of_charge * 100 + 0.5)
             local fg = pct >= 70 and STATUS.high or pct >= 30 and STATUS.mid or STATUS.low
-            local charging = battery.state == 'Charging' and '+' or ''
-            badge(fg, charging .. pct .. '%')
+            local bat_icon = (battery.state == 'Charging')
+                and icon('md_battery_charging', '+')
+                or icon('md_battery', 'B')
+            left_item(fg, bat_icon .. ' ' .. pct .. '%', true)
         end
     end
 
     if level >= 3 then
-        badge(STATUS.date, wezterm.strftime('%a %d/%m'))
+        left_item(STATUS.date, icon('md_calendar', 'D') .. ' ' .. wezterm.strftime('%a %d/%m'), false)
     end
 
     if level >= 1 and (level > 1 or not key) then
-        badge(STATUS.time, wezterm.strftime('%H:%M'))
+        left_item(STATUS.time, icon('md_clock_outline', 'T') .. ' ' .. wezterm.strftime('%H:%M'), true)
     end
 
-    if #items > 0 then
-        segment(bg, bg, '  ')
+    if #left_items > 0 then
+        push_seg(left_items, bg, C.overlay0, ' │ ', false)
     end
+    window:set_left_status(#left_items > 0 and wezterm.format(left_items) or '')
 
-    window:set_right_status(#items > 0 and wezterm.format(items) or '')
+    -- RIGHT STATUS: quiet borderless non-default workspace indicator (spacious windows only)
+    local workspace = window:active_workspace()
+    local right = ''
+    if level == 4 and workspace ~= '' and workspace ~= 'default' then
+        local ws_items = {}
+        push_seg(
+            ws_items,
+            bg,
+            C.subtext0,
+            icon('md_layers_outline', 'WS') .. ' ' .. shorten(workspace:gsub('%c', ' '), 12) .. '  ',
+            false
+        )
+        right = wezterm.format(ws_items)
+    end
+    window:set_right_status(right)
 end
 
 wezterm.on('update-status', update_bar_status)
