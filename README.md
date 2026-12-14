@@ -87,6 +87,6 @@ git diff
 | **Herdr Drawer** | Click file, `d` / `[File]`, `n`/`N` | View green/red diff, toggle full file gutter, jump hunks |
 | **Herdr Drawer** | `[+]`/`[-]` (`s`/`S`), `c`, `u`, `f`, `g`, `q`/`[x]` | Stage/unstage, commit, discard (`y/N`), fetch, log, close |
 | **Herdr Agents** | `Ctrl+B t` / `Ctrl+B Shift+A` | Toggle collapsible Agents Tree sidebar or popup (click space to fold, click agent to focus) |
-| **Herdr Agents** | `python herdr_agents.py sync` / `subagent set <name>` | Attach brand logos (`✦ agy`, `󰚩 codex`, `✻ claude`) & indented subagent rows |
+| **Herdr Agents** | `python herdr_agents.py sync` / `subagent set <name>` | Attach brand logos (`✦ agy`, `❁ codex`, `✺ claude`, `▣ opencode`, `✧ gemini`, `󰇀 cursor`) & indented subagent rows |
 | **Shell** | `z <dir>`, `Ctrl+R`, `Ctrl+T` | Smart jump (`zoxide`), history/file fuzzy finder (`fzf`) |
 | **Shell** | `l`, `ll`, `la`, `lt`, `bat`, `rg`, `fd`, `gs`, `gl`, `..` | Modern `eza` listings, highlighting, search, Git shortcuts |

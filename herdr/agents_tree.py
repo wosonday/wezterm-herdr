@@ -74,11 +74,11 @@ BG_SEL = "\x1b[48;2;38;40;46m"
 
 AGENT_STYLES: dict[str, tuple[str, str]] = {
     "agy": ("✦ agy", "\x1b[38;2;203;166;247m"),
-    "codex": ("󰚩 codex", "\x1b[38;2;134;184;154m"),
-    "claude": ("✻ claude", "\x1b[38;2;207;156;120m"),
-    "opencode": (" opencode", "\x1b[38;2;137;220;235m"),
-    "gemini": ("󰊭 gemini", "\x1b[38;2;138;166;201m"),
-    "cursor": ("󰆿 cursor", "\x1b[38;2;179;155;200m"),
+    "codex": ("❁ codex", "\x1b[38;2;134;184;154m"),
+    "claude": ("✺ claude", "\x1b[38;2;217;119;87m"),
+    "opencode": ("▣ opencode", "\x1b[38;2;137;220;235m"),
+    "gemini": ("✧ gemini", "\x1b[38;2;138;166;201m"),
+    "cursor": ("󰇀 cursor", "\x1b[38;2;179;155;200m"),
 }
 
 STATUS_GLYPHS: dict[str, tuple[str, str]] = {
@@ -307,7 +307,7 @@ def _group_agents_by_space(snapshot: dict, agents: list[dict], subagents: dict) 
         for it in raw_items:
             pid = it["pane_id"]
             agent_key = (it.get("agent") or "agent").strip()
-            default_label, color = AGENT_STYLES.get(agent_key.lower(), (f"󰚩 {agent_key}", FG_BLUE))
+            default_label, color = AGENT_STYLES.get(agent_key.lower(), (f"◈ {agent_key}", FG_BLUE))
             disp = (it.get("display_agent") or "").strip() or default_label
             sub = subagents.get(pid) if isinstance(subagents.get(pid), dict) else None
             items.append({
@@ -757,7 +757,7 @@ def cmd_view(pane_id: str | None, auto_close: bool, once: bool) -> int:
                     lines.append(left_text)
                 elif r["kind"] == "subagent":
                     sub = r["sub"]
-                    logo = (sub.get("logo") or "󱙺").strip()
+                    logo = (sub.get("logo") or "◇").strip()
                     sname = (sub.get("name") or "").strip()
                     lines.append(f"{bg}{FG_CYAN}     ↳ {logo} {_clip(sname, max(1, width - 9))}{RST}")
 

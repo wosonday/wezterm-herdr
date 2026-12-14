@@ -12,15 +12,15 @@ from pathlib import Path
 
 AGENT_LOGOS: dict[str, str] = {
     "agy": "✦ agy",
-    "codex": "󰚩 codex",
-    "claude": "✻ claude",
-    "opencode": " opencode",
-    "gemini": "󰊭 gemini",
-    "cursor": "󰆿 cursor",
+    "codex": "❁ codex",
+    "claude": "✺ claude",
+    "opencode": "▣ opencode",
+    "gemini": "✧ gemini",
+    "cursor": "󰇀 cursor",
 }
 
-DEFAULT_AGENT_GLYPH = "󰚩"
-DEFAULT_SUBAGENT_GLYPH = "󱙺"
+DEFAULT_AGENT_GLYPH = "◈"
+DEFAULT_SUBAGENT_GLYPH = "◇"
 
 
 def _default_herdr_dir() -> Path:

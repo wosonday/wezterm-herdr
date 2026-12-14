@@ -89,7 +89,7 @@ codex = [
 claude = [
   [
     "state_icon",
-    { token = "agent", fg = "#cf9c78", bold = true, dim = false },
+    { token = "agent", fg = "#d97757", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
     { token = "tab", fg = "#989da8", bold = false, dim = true },
   ],
