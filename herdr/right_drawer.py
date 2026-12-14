@@ -8,6 +8,7 @@ import ctypes
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -28,6 +29,10 @@ def _default_herdr_dir() -> Path:
         appdata = os.environ.get("APPDATA")
         if appdata:
             return Path(appdata) / "herdr"
+    else:
+        xdg = os.environ.get("XDG_CONFIG_HOME")
+        cfg_root = Path(xdg) if xdg else (Path.home() / ".config")
+        return cfg_root / "herdr"
     return Path(__file__).resolve().parent
 
 
@@ -279,17 +284,23 @@ def cmd_toggle(focus: str) -> int:
     _save_state(state)
 
     _run(
-        [hb, "pane", "wait-output", "--regex", r"(PS [^>]*>|[>$#] ?$)", "--timeout", "3500", new_pane],
+        [hb, "pane", "wait-output", "--regex", r"(PS [^>]*>|[>$#%❯] ?$)", "--timeout", "3500", new_pane],
         timeout=5,
     )
     time.sleep(0.2)
     _run([hb, "pane", "send-keys", new_pane, "ctrl+c"], timeout=2)
     time.sleep(0.15)
-    arg_cwd = safe_cwd.replace("\\", "/") if (len(safe_cwd) == 3 and safe_cwd[1:] == ":\\") else safe_cwd
-    py_cmd = f'& "{PYTHON_EXE}"' if " " in PYTHON_EXE else PYTHON_EXE
     script_path = str(Path(__file__).resolve())
-    script_arg = f'"{script_path}"' if " " in script_path else script_path
-    viewer_cmd = f'{py_cmd} {script_arg} view --focus {focus} --pane {new_pane} --cwd "{arg_cwd}"'
+    if os.name == "nt":
+        arg_cwd = safe_cwd.replace("\\", "/") if (len(safe_cwd) == 3 and safe_cwd[1:] == ":\\") else safe_cwd
+        py_cmd = f'& "{PYTHON_EXE}"' if " " in PYTHON_EXE else PYTHON_EXE
+        script_arg = f'"{script_path}"' if " " in script_path else script_path
+        viewer_cmd = f'{py_cmd} {script_arg} view --focus {focus} --pane {new_pane} --cwd "{arg_cwd}"'
+    else:
+        viewer_cmd = (
+            f"{shlex.quote(PYTHON_EXE)} {shlex.quote(script_path)} "
+            f"view --focus {focus} --pane {new_pane} --cwd {shlex.quote(cwd)}"
+        )
     _run([hb, "pane", "run", new_pane, viewer_cmd])
     return 0
 

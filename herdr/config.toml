@@ -15,7 +15,7 @@ red = "#d97c82"
 green = "#86b89a"
 
 [terminal]
-default_shell = "pwsh.exe"
+default_shell = "{{DEFAULT_SHELL}}"
 new_cwd = "follow"
 
 [ui]

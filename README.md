@@ -1,12 +1,12 @@
 # WezTerm + Herdr TUI + Graphite Terminal Setup
 
-Portable, zero-bloat terminal configuration for **Windows 11 + WSL** featuring:
+Portable, zero-bloat terminal configuration for **Windows 11 + WSL** and **Native Linux (X11 / Wayland, `x86_64` & `aarch64`)** featuring:
 
-- **WezTerm (`wezterm/.wezterm.lua`)**: Graphite palette (`#1c1d21` / `#16171a`), Acrylic transparency (`0.92`), `JetBrains Mono` (`9.0pt`) terminal grid, **`Geist`** (`Medium`) Fancy Tab Bar with auto-scaling across monitor widths & DPIs, flat Graphite status badges (key table alert, battery, date, time), and collision-free `host_pane` key table (`Ctrl+Shift+A`).
+- **WezTerm (`wezterm/.wezterm.lua`)**: Cross-platform config with Graphite palette (`#1c1d21` / `#16171a`), transparency (`0.92` + Windows 11 Acrylic), `JetBrains Mono` (`9.0pt`) terminal grid, **`Geist`** (`Medium`) Fancy Tab Bar with auto-scaling across monitor widths & DPIs, flat Graphite status badges (key table alert, battery, date, time), collision-free `host_pane` key table (`Ctrl+Shift+A`), and OS-aware defaults (Windows `pwsh.exe` / `Windows` buttons / `notepad.exe` vs Linux `$SHELL` / `Gnome` buttons + Wayland / `xdg-open`).
 - **Herdr TUI (`herdr/config.toml`, `herdr/right_drawer.py`)**: Graphite theme, compact 1-row `SPACES` & `AGENTS` sidebar (`agent_panel_sort = "spaces"`), bottom tab bar, synchronized non-overlapping keybindings, and a lightweight mouse-interactive right-docked **Files + Git Changes** drawer (`Ctrl+B f` / `Ctrl+B d`) with inline green/red diff & Windows/WSL UNC support.
-- **Starship (`starship/starship.toml`)**: Fast 1-line Graphite prompt shared identically across PowerShell 7 and WSL Bash (`300ms` timeout, subtle `wsl` badge inside WSL).
+- **Starship (`starship/starship.toml`)**: Fast 1-line Graphite prompt shared identically across PowerShell 7, WSL Bash, and Native Linux Bash/Zsh (`300ms` timeout, subtle `wsl` badge inside WSL).
 - **PowerShell 7 (`powershell/Microsoft.PowerShell_profile.ps1`)**: Fast startup with cached `starship`/`zoxide` init scripts, Graphite PSReadLine syntax colors & `InlineView` predictions, and zero-bloat `fzf` (`Ctrl+R` / `Ctrl+T`) without heavy PowerShell modules.
-- **WSL Bash (`wsl/install-wsl.sh`, `wsl/bashrc-graphite.sh`)**: Rootless installer into `~/.local/bin` + interactive-only `.bashrc` block.
+- **Linux & WSL (`install-linux.sh`, `wsl/install-wsl.sh`, `wsl/bashrc-graphite.sh`, `shell/zshrc-graphite.sh`)**: Rootless CLI installers into `~/.local/bin` (plus `--install-fonts` on native Linux) and interactive-only `.bashrc` / `.zshrc` blocks.
 
 ---
 
@@ -20,6 +20,8 @@ Portable, zero-bloat terminal configuration for **Windows 11 + WSL** featuring:
 ---
 
 ## Quick Install on a New Machine
+
+### Windows 11 (+ Optional WSL Sync)
 
 Clone the repository and run PowerShell (`pwsh` or Windows PowerShell):
 
@@ -36,6 +38,22 @@ cd wezterm-herdr
 # Or specify a specific WSL distro:
 .\install.ps1 -InstallCli -SyncWsl -WslDistro "<YourDistro>"
 ```
+
+### Native Linux (Ubuntu / Debian / Arch / Fedora — X11 & Wayland)
+
+```bash
+git clone <your-repo-url> wezterm-herdr
+cd wezterm-herdr
+chmod +x install-linux.sh wsl/install-wsl.sh
+
+# Preview resolved XDG paths without making changes:
+./install-linux.sh --dry-run
+
+# Full rootless install + 7 CLI tools (~/.local/bin) + JetBrains Mono & Geist fonts (~/.local/share/fonts):
+./install-linux.sh --install-cli --install-fonts
+```
+
+On Linux, `wezterm.lua` automatically switches shell (`$SHELL`), font directory (`~/.local/share/fonts`), window button style (`Gnome` + Wayland enabled), and `Ctrl+,` config opener (`xdg-open`).
 
 Existing configs are automatically backed up to `~/.wezterm-herdr-backups/<timestamp>/`.
 

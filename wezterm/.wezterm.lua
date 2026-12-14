@@ -2,6 +2,9 @@ local wezterm = require 'wezterm'
 local act = wezterm.action
 local config = wezterm.config_builder()
 
+local IS_WINDOWS = wezterm.target_triple:find('windows') ~= nil
+local IS_LINUX = wezterm.target_triple:find('linux') ~= nil
+
 -- =========================================================
 -- 0. PALETTE & HELPERS (Graphite)
 -- =========================================================
@@ -30,33 +33,48 @@ end
 -- 1. SHELL CONFIGURATION
 -- =========================================================
 
-config.default_prog = { 'pwsh.exe', '-NoLogo' }
+if IS_WINDOWS then
+    config.default_prog = { 'pwsh.exe', '-NoLogo' }
 
-local wsl_distro = os.getenv('WEZTERM_WSL_DISTRO')
+    local wsl_distro = os.getenv('WEZTERM_WSL_DISTRO')
 
-config.launch_menu = {
-    { label = 'Herdr Workspace',       args = { 'herdr.exe' } },
-    { label = 'AGM TUI',               args = { 'agm.exe', 'tui' } },
-    { label = 'PowerShell 7',           args = { 'pwsh.exe', '-NoLogo' } },
-    { label = 'Windows PowerShell 5.1', args = { 'powershell.exe', '-NoLogo' } },
-    { label = 'Command Prompt',         args = { 'cmd.exe' } },
-    { label = 'Git Bash',               args = { 'C:/Program Files/Git/bin/bash.exe', '-l' } },
-    {
-        label = wsl_distro and ('WSL ' .. wsl_distro) or 'WSL (Default)',
-        args = wsl_distro and { 'wsl.exe', '-d', wsl_distro } or { 'wsl.exe' },
-    },
-}
+    config.launch_menu = {
+        { label = 'Herdr Workspace',       args = { 'herdr.exe' } },
+        { label = 'AGM TUI',               args = { 'agm.exe', 'tui' } },
+        { label = 'PowerShell 7',           args = { 'pwsh.exe', '-NoLogo' } },
+        { label = 'Windows PowerShell 5.1', args = { 'powershell.exe', '-NoLogo' } },
+        { label = 'Command Prompt',         args = { 'cmd.exe' } },
+        { label = 'Git Bash',               args = { 'C:/Program Files/Git/bin/bash.exe', '-l' } },
+        {
+            label = wsl_distro and ('WSL ' .. wsl_distro) or 'WSL (Default)',
+            args = wsl_distro and { 'wsl.exe', '-d', wsl_distro } or { 'wsl.exe' },
+        },
+    }
+else
+    local user_shell = os.getenv('SHELL') or '/bin/bash'
+    config.launch_menu = {
+        { label = 'Herdr Workspace', args = { 'herdr' } },
+        { label = 'AGM TUI',         args = { 'agm', 'tui' } },
+        { label = 'Default Shell',   args = { user_shell, '-l' } },
+        { label = 'Bash',            args = { '/bin/bash', '-l' } },
+        { label = 'Zsh',             args = { 'zsh', '-l' } },
+    }
+end
 
 -- =========================================================
 -- 2. FONT CONFIGURATION (Terminal: JetBrains Mono, UI/Bar: Geist)
 -- =========================================================
 
--- Load Microsoft Office CloudFonts (Aptos & Aptos Mono; omit Aptos Display to avoid family name collision with Aptos)
-local cloud_fonts = wezterm.home_dir:gsub('\\', '/') .. '/AppData/Local/Microsoft/FontCache/4/CloudFonts'
-config.font_dirs = {
-    cloud_fonts .. '/Aptos',
-    cloud_fonts .. '/Aptos Mono',
-}
+if IS_WINDOWS then
+    -- Load Microsoft Office CloudFonts (Aptos & Aptos Mono; omit Aptos Display to avoid family name collision with Aptos)
+    local cloud_fonts = wezterm.home_dir:gsub('\\', '/') .. '/AppData/Local/Microsoft/FontCache/4/CloudFonts'
+    config.font_dirs = {
+        cloud_fonts .. '/Aptos',
+        cloud_fonts .. '/Aptos Mono',
+    }
+elseif IS_LINUX then
+    config.font_dirs = { wezterm.home_dir .. '/.local/share/fonts' }
+end
 
 config.font = wezterm.font_with_fallback({
     'JetBrains Mono',
@@ -180,14 +198,19 @@ config.window_padding = { left = 6, right = 6, top = 4, bottom = 4 }
 
 -- Draw integrated window controls inside the right edge of the tab bar
 config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE'
-config.integrated_title_button_style = 'Windows'
 config.integrated_title_button_alignment = 'Right'
 config.integrated_title_buttons = { 'Hide', 'Maximize', 'Close' }
 
--- Translucent background (Acrylic needs Windows 11; toggle with Ctrl+Shift+O)
+-- Translucent background (Acrylic on Windows 11; toggle with Ctrl+Shift+O)
 config.window_background_opacity = 0.92
-config.win32_system_backdrop = 'Acrylic'
-config.allow_win32_input_mode = true   -- forward ConPTY chords through to Herdr
+if IS_WINDOWS then
+    config.integrated_title_button_style = 'Windows'
+    config.win32_system_backdrop = 'Acrylic'
+    config.allow_win32_input_mode = true   -- forward ConPTY chords through to Herdr
+elseif IS_LINUX then
+    config.integrated_title_button_style = 'Gnome'
+    config.enable_wayland = true
+end
 
 -- =========================================================
 -- 5. TAB BAR & RESPONSIVE SCALING
@@ -553,9 +576,10 @@ config.keys = {
         window:set_config_overrides(o)
     end) },
 
-    -- Open this config file (change notepad.exe to your editor if you like)
+    -- Open this config file
     { key = ',', mods = 'CTRL', action = wezterm.action_callback(function()
-        wezterm.background_child_process({ 'notepad.exe', wezterm.config_file })
+        local opener = IS_WINDOWS and 'notepad.exe' or (IS_LINUX and 'xdg-open' or 'open')
+        wezterm.background_child_process({ opener, wezterm.config_file })
     end) },
 
     -- Host pane mode: explicit WezTerm mux actions live in key_tables.host_pane

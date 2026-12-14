@@ -134,6 +134,7 @@ if (-not $NoBackup) {
 Write-Step 'Deploying dotfiles'
 $herdrTemplate = Get-Content -Path (Join-Path $RepoRoot 'herdr\config.toml') -Raw -Encoding UTF8
 $renderedHerdrCfg = $herdrTemplate.
+    Replace('{{DEFAULT_SHELL}}', 'pwsh.exe').
     Replace('{{PYTHON_EXE}}', (Quote-CmdArg $PythonForHerdr)).
     Replace('{{RIGHT_DRAWER_PY}}', (Quote-CmdArg $Targets.Drawer))
 

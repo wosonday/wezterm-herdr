@@ -45,14 +45,23 @@ config.font_dirs = {
 "@.TrimEnd()
     )
     $wezText = $wezText.Replace($homeFwd, '~')
-    Write-Utf8Lf -Path (Join-Path $RepoRoot 'wezterm\.wezterm.lua') -Content $wezText
-    Write-Host 'Synced wezterm/.wezterm.lua'
+    if ($wezText -notmatch 'IS_WINDOWS') {
+        Write-Warning 'Live .wezterm.lua lacks cross-platform IS_WINDOWS/IS_LINUX guard; skipping overwrite of portable repo copy. Review diff manually.'
+    } else {
+        Write-Utf8Lf -Path (Join-Path $RepoRoot 'wezterm\.wezterm.lua') -Content $wezText
+        Write-Host 'Synced wezterm/.wezterm.lua'
+    }
 }
 
 # 2. Herdr config.toml -> replace machine-specific drawer command paths with placeholders
 $liveHerdrCfg = Join-Path $HerdrDir 'config.toml'
 if (Test-Path $liveHerdrCfg) {
     $cfgText = Get-Content -Path $liveHerdrCfg -Raw -Encoding UTF8
+    $cfgText = [regex]::Replace(
+        $cfgText,
+        "(?m)^default_shell\s*=\s*""[^""]+""\s*$",
+        'default_shell = "{{DEFAULT_SHELL}}"'
+    )
     $cfgText = [regex]::Replace(
         $cfgText,
         "(?m)^command\s*=\s*'.*?right_drawer\.py(?:`"|')?\s+toggle\s+(changes|files)'\s*$",
