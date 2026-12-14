@@ -76,12 +76,19 @@ def cmd_sync(hb: str) -> int:
     panes = _herdr_json(hb, ["pane", "list"]).get("result", {}).get("panes", [])
     updated = 0
     for p in panes:
-        agent = (p.get("agent") or "").strip()
         pid = p.get("pane_id")
-        if not agent or not pid:
+        if not pid:
+            continue
+        agent = (p.get("agent") or "").strip()
+        if not agent:
+            if p.get("display_agent"):
+                _run([hb, "pane", "report-metadata", pid, "--source", "agent-badges", "--clear-display-agent"])
             continue
         label = AGENT_LOGOS.get(agent.lower(), f"{DEFAULT_AGENT_GLYPH} {agent}")
-        res = _run([hb, "pane", "report-metadata", pid, "--source", "agent-badges", "--display-agent", label])
+        res = _run([
+            hb, "pane", "report-metadata", pid,
+            "--source", "agent-badges", "--agent", agent, "--display-agent", label,
+        ])
         if res.returncode != 0:
             sys.stderr.write(f"Failed on {pid}: {res.stderr.strip()}\n")
             return res.returncode
@@ -89,6 +96,18 @@ def cmd_sync(hb: str) -> int:
         print(f"{pid}: {agent} -> {label}")
     if updated == 0:
         print("No active agent panes found.")
+    return 0
+
+
+def cmd_clear(hb: str, pane_id: str | None) -> int:
+    if pane_id:
+        pids = [pane_id]
+    else:
+        panes = _herdr_json(hb, ["pane", "list"]).get("result", {}).get("panes", [])
+        pids = [p["pane_id"] for p in panes if p.get("pane_id")]
+    for pid in pids:
+        _run([hb, "pane", "report-metadata", pid, "--source", "agent-badges", "--clear-display-agent"])
+    print(f"Cleared agent-badges metadata on {len(pids)} pane(s).")
     return 0
 
 
@@ -127,7 +146,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Herdr AGENTS sidebar logos and subagent helper.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("sync", help="Attach brand logos to all active agent panes.")
+    sub.add_parser("sync", help="Attach brand logos scoped by --agent to all active agent panes.")
+
+    p_clr_badges = sub.add_parser("clear", help="Clear agent-badges metadata (all panes or --pane).")
+    p_clr_badges.add_argument("--pane", default=None, help="Target pane ID (default: all panes).")
 
     p_sub = sub.add_parser("subagent", help="Manage indented subagent label on an agent pane.")
     sub_actions = p_sub.add_subparsers(dest="action", required=True)
@@ -152,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "sync":
         return cmd_sync(hb)
+    if args.cmd == "clear":
+        return cmd_clear(hb, args.pane)
     if args.cmd == "subagent":
         if args.action == "set":
             return cmd_subagent_set(hb, args.name, args.pane, args.logo)
