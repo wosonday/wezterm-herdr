@@ -1,0 +1,135 @@
+onboarding = false
+
+[theme]
+name = "terminal"
+auto_switch = false
+
+[theme.custom]
+sidebar_bg = "#16171a"
+active_row_bg = "#1c1d21"
+selection_bg = "#26282e"
+panel_bg = "reset"
+text = "#e4e6eb"
+accent = "#c4cad4"
+red = "#d97c82"
+green = "#86b89a"
+
+[terminal]
+default_shell = "pwsh.exe"
+new_cwd = "follow"
+
+[ui]
+sidebar_width = 22
+sidebar_min_width = 18
+sidebar_max_width = 28
+sidebar_collapsed_mode = "compact"
+mouse_capture = true
+copy_on_select = true
+host_cursor = "auto"
+mouse_scroll_lines = 3
+pane_borders = "auto"
+pane_outer_borders = false
+pane_scrollbars = false
+pane_gaps = false
+show_agent_labels_on_pane_borders = true
+hide_tab_bar_when_single_tab = false
+tab_bar_position = "bottom"
+tab_bar_right = [{ type = "zoom" }]
+window_title = "herdr: {workspace}/{tab}"
+agent_panel_sort = "spaces"
+status_indicators = "symbols"
+
+[ui.sidebar.spaces]
+row_gap = 0
+rows = [
+  [
+    "state_icon",
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+    { token = "git_status", fg = "#d4b87c", dim = true },
+  ],
+]
+
+[ui.sidebar.agents]
+row_gap = 0
+rows = [
+  [
+    "state_icon",
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+    { token = "tab", fg = "#989da8", dim = true },
+    { token = "agent", fg = "#8aa6c9", dim = true },
+  ],
+]
+
+[ui.toast]
+delivery = "system"
+
+[keys]
+prefix = "ctrl+b"
+
+# General / UI
+help = "prefix+?"
+settings = "prefix+s"
+detach = "prefix+q"
+reload_config = "prefix+shift+r"
+open_notification_target = "prefix+o"
+toggle_sidebar = "prefix+b"
+
+# Workspaces & Worktrees
+workspace_picker = "prefix+w"
+goto = "prefix+g"
+new_workspace = "prefix+shift+n"
+new_worktree = "prefix+shift+g"
+rename_workspace = "prefix+shift+w"
+close_workspace = "prefix+shift+d"
+
+# Agents
+previous_agent = "ctrl+alt+p"
+next_agent = "ctrl+alt+n"
+focus_agent = "prefix+alt+1..9"
+
+# Tabs (Alt+1..9 freed from WezTerm)
+new_tab = "prefix+c"
+rename_tab = "prefix+shift+t"
+previous_tab = "prefix+p"
+next_tab = "prefix+n"
+switch_tab = "alt+1..9"
+close_tab = "prefix+shift+x"
+
+# Panes (Ctrl+Alt+Arrows & Ctrl+Shift+Alt+Arrows & Ctrl+Alt+Z freed from WezTerm)
+split_vertical = "prefix+v"
+split_horizontal = "prefix+minus"
+close_pane = "prefix+x"
+zoom = "ctrl+alt+z"
+rename_pane = "prefix+shift+p"
+edit_scrollback = "prefix+e"
+focus_pane_left = "ctrl+alt+left"
+focus_pane_down = "ctrl+alt+down"
+focus_pane_up = "ctrl+alt+up"
+focus_pane_right = "ctrl+alt+right"
+cycle_pane_next = "prefix+tab"
+cycle_pane_previous = "prefix+shift+tab"
+resize_mode = "prefix+r"
+resize_pane_left = "ctrl+shift+alt+left"
+resize_pane_down = "ctrl+shift+alt+down"
+resize_pane_up = "ctrl+shift+alt+up"
+resize_pane_right = "ctrl+shift+alt+right"
+
+# AGM TUI popup inside Herdr
+[[keys.command]]
+key = "prefix+a"
+type = "popup"
+command = "agm tui"
+width = "85%"
+height = "85%"
+
+# Changes (slim right-docked drawer toggle)
+[[keys.command]]
+key = "prefix+d"
+type = "shell"
+command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle changes'
+
+# Files (slim right-docked drawer toggle)
+[[keys.command]]
+key = "prefix+f"
+type = "shell"
+command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle files'

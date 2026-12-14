@@ -1,0 +1,82 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false
+command_timeout = 300
+scan_timeout = 20
+
+format = """\
+${env_var.WSL_DISTRO_NAME}\
+$directory\
+$git_branch\
+$git_status\
+$conda\
+$python\
+$nodejs\
+$rust\
+$golang\
+$cmd_duration\
+$character"""
+
+[env_var.WSL_DISTRO_NAME]
+format = "[wsl](bold #7fb5b5) "
+
+[directory]
+style = "bold #8aa6c9"
+truncation_length = 3
+truncate_to_repo = true
+truncation_symbol = "…/"
+read_only = " 󰌾"
+read_only_style = "#d97c82"
+
+[git_branch]
+symbol = " "
+style = "bold #cba6f7"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "#989da8"
+format = '([\[$all_status$ahead_behind\]]($style) )'
+conflicted = "[=$count](#d97c82)"
+ahead = "[⇡$count](#89dceb)"
+behind = "[⇣$count](#cf9c78)"
+diverged = "[⇕⇡$ahead_count⇣$behind_count](#d97c82)"
+untracked = "[?$count](#989da8)"
+stashed = "[*$count](#b39bc8)"
+modified = "[!$count](#d4b87c)"
+staged = "[+$count](#86b89a)"
+deleted = "[✘$count](#d97c82)"
+
+[conda]
+symbol = " "
+style = "#7fb5b5"
+format = "[$symbol$environment]($style) "
+ignore_base = true
+
+[python]
+symbol = " "
+style = "#d4b87c"
+format = "[$symbol$version(\\($virtualenv\\))]($style) "
+
+[nodejs]
+symbol = " "
+style = "#86b89a"
+format = "[$symbol$version]($style) "
+
+[rust]
+symbol = " "
+style = "#cf9c78"
+format = "[$symbol$version]($style) "
+
+[golang]
+symbol = " "
+style = "#89dceb"
+format = "[$symbol$version]($style) "
+
+[cmd_duration]
+min_time = 2000
+style = "#989da8"
+format = "[$duration]($style) "
+
+[character]
+success_symbol = "[❯](bold #86b89a)"
+error_symbol = "[❯](bold #d97c82)"

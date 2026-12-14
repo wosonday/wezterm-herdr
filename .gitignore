@@ -1,0 +1,7 @@
+.drawer-state.json
+.drawer-error.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.bak
