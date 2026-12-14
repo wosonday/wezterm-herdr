@@ -53,6 +53,9 @@ rows = [
 row_gap = 0
 rows = [
   [
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+  ],
+  [
     "state_icon",
     { token = "agent", fg = "#8aa6c9", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -66,6 +69,9 @@ rows = [
 [ui.sidebar.agents.rows_by_agent]
 agy = [
   [
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+  ],
+  [
     "state_icon",
     { token = "agent", fg = "#cba6f7", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -76,6 +82,9 @@ agy = [
   ],
 ]
 codex = [
+  [
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+  ],
   [
     "state_icon",
     { token = "agent", fg = "#86b89a", bold = true, dim = false },
@@ -88,6 +97,9 @@ codex = [
 ]
 claude = [
   [
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+  ],
+  [
     "state_icon",
     { token = "agent", fg = "#cf9c78", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -99,6 +111,9 @@ claude = [
 ]
 opencode = [
   [
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+  ],
+  [
     "state_icon",
     { token = "agent", fg = "#89dceb", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -109,6 +124,9 @@ opencode = [
   ],
 ]
 gemini = [
+  [
+    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
+  ],
   [
     "state_icon",
     { token = "agent", fg = "#8aa6c9", bold = true, dim = false },
