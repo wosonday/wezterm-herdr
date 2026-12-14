@@ -203,10 +203,12 @@ config.integrated_title_buttons = { 'Hide', 'Maximize', 'Close' }
 
 -- Translucent background (Acrylic on Windows 11; toggle with Ctrl+Shift+O)
 config.window_background_opacity = 0.92
+config.use_ime = true
+config.enable_kitty_keyboard = false
 if IS_WINDOWS then
     config.integrated_title_button_style = 'Windows'
     config.win32_system_backdrop = 'Acrylic'
-    config.allow_win32_input_mode = true   -- forward ConPTY chords through to Herdr
+    config.allow_win32_input_mode = false  -- prevent ConPTY Win32 input mode from breaking EVKey/UniKey Vietnamese IME in Herdr
 elseif IS_LINUX then
     config.integrated_title_button_style = 'Gnome'
     config.enable_wayland = true

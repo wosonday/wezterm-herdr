@@ -3,6 +3,14 @@ if ($Host.Name -ne 'ConsoleHost' -or [Console]::IsOutputRedirected) {
     return
 }
 
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding = $utf8NoBom
+[Console]::OutputEncoding = $utf8NoBom
+$OutputEncoding = $utf8NoBom
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+$env:LESSCHARSET = 'utf-8'
+
 $env:STARSHIP_CONFIG = "$HOME\.config\starship.toml"
 $env:BAT_THEME = 'TwoDark'
 $env:FZF_DEFAULT_COMMAND = 'fd --type f --strip-cwd-prefix --hidden --follow --exclude .git'
