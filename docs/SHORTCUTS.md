@@ -11,7 +11,7 @@ Hướng dẫn nhanh toàn bộ phím tắt và thao tác chuột cho hệ thố
 
 ## 1. WezTerm (Cửa sổ, Tab ngoài, Giao diện)
 
-Thanh bar trên cùng bên trái hiển thị icon gọn (không viền nền): **Pin** → **Ngày** → **Giờ** *(cùng badge đỏ **KEY** khi bật chế độ Host Pane)*, tiếp đến là danh sách **Tab**. Góc phải là tên workspace (nếu khác `default`) và 3 nút cửa sổ.
+Thanh bar trên cùng đặt danh sách **Tab** ở bên trái; góc phải ngay bên trái 3 nút cửa sổ `[—][□][×]` hiển thị icon gọn (không viền nền): *(badge đỏ **KEY** / workspace nếu có →)* **Pin** → **Ngày** → **Giờ**.
 
 | Phím tắt / Chuột | Chức năng |
 |---|---|

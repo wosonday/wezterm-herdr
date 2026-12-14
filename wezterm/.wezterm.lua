@@ -383,24 +383,32 @@ local function update_bar_status(window)
         table.insert(tbl, { Text = text })
     end
 
-    -- LEFT STATUS: KEY alert (pill) + borderless Battery, Date, Time (before tabs)
-    local left_items = {}
-    local function left_item(fg, text, bold, fill)
-        if #left_items > 0 then
-            push_seg(left_items, bg, bg, '   ', false)
+    -- Tabs stay clean on the left edge
+    window:set_left_status('')
+
+    -- RIGHT STATUS: KEY alert (pill) + borderless Workspace, Battery, Date, Time (just left of window buttons)
+    local right_items = {}
+    local function right_item(fg, text, bold, fill)
+        if #right_items > 0 then
+            push_seg(right_items, bg, bg, '     ', false)
         else
-            push_seg(left_items, bg, bg, '  ', false)
+            push_seg(right_items, bg, bg, '  ', false)
         end
         if fill then
-            push_seg(left_items, fill, fg, '  ' .. text .. '  ', bold)
+            push_seg(right_items, fill, fg, '  ' .. text .. '  ', bold)
         else
-            push_seg(left_items, bg, fg, text, bold)
+            push_seg(right_items, bg, fg, text, bold)
         end
     end
 
     local key = window:active_key_table()
     if key then
-        left_item(C.crust, icon('md_keyboard', 'KEY') .. ' ' .. shorten(key, 10), true, STATUS.key)
+        right_item(C.crust, icon('md_keyboard', 'KEY') .. '  ' .. shorten(key, 10), true, STATUS.key)
+    end
+
+    local workspace = window:active_workspace()
+    if workspace ~= '' and workspace ~= 'default' then
+        right_item(C.subtext0, icon('md_layers_outline', 'WS') .. '  ' .. shorten(workspace:gsub('%c', ' '), 12), false)
     end
 
     local battery
@@ -415,32 +423,16 @@ local function update_bar_status(window)
         local bat_icon = (battery.state == 'Charging')
             and icon('md_battery_charging', '+')
             or icon('md_battery', 'B')
-        left_item(fg, bat_icon .. ' ' .. pct .. '%', true)
+        right_item(fg, bat_icon .. '  ' .. pct .. '%', true)
     end
 
-    left_item(STATUS.date, icon('md_calendar', 'D') .. ' ' .. wezterm.strftime('%a %d/%m'), false)
-    left_item(STATUS.time, icon('md_clock_outline', 'T') .. ' ' .. wezterm.strftime('%H:%M'), true)
+    right_item(STATUS.date, icon('md_calendar', 'D') .. '  ' .. wezterm.strftime('%a %d/%m'), false)
+    right_item(STATUS.time, icon('md_clock_outline', 'T') .. '  ' .. wezterm.strftime('%H:%M'), true)
 
-    if #left_items > 0 then
-        push_seg(left_items, bg, bg, '    ', false)
+    if #right_items > 0 then
+        push_seg(right_items, bg, bg, '     ', false)
     end
-    window:set_left_status(#left_items > 0 and wezterm.format(left_items) or '')
-
-    -- RIGHT STATUS: quiet borderless non-default workspace indicator
-    local workspace = window:active_workspace()
-    local right = ''
-    if workspace ~= '' and workspace ~= 'default' then
-        local ws_items = {}
-        push_seg(
-            ws_items,
-            bg,
-            C.subtext0,
-            icon('md_layers_outline', 'WS') .. ' ' .. shorten(workspace:gsub('%c', ' '), 12) .. '  ',
-            false
-        )
-        right = wezterm.format(ws_items)
-    end
-    window:set_right_status(right)
+    window:set_right_status(#right_items > 0 and wezterm.format(right_items) or '')
 end
 
 wezterm.on('update-status', update_bar_status)
