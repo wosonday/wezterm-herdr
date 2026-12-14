@@ -193,17 +193,3 @@ command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle changes'
 key = "prefix+f"
 type = "shell"
 command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle files'
-
-# Agents Tree (collapsible space-grouped docked sidebar)
-[[keys.command]]
-key = "prefix+t"
-type = "shell"
-command = '{{PYTHON_EXE}} {{AGENTS_TREE_PY}} toggle'
-
-# Agents Tree popup (instant click-to-focus)
-[[keys.command]]
-key = "prefix+shift+a"
-type = "popup"
-command = '{{PYTHON_EXE}} {{AGENTS_TREE_PY}} view --auto-close'
-width = "36%"
-height = "75%"
