@@ -13,7 +13,7 @@ from pathlib import Path
 AGENT_LOGOS: dict[str, str] = {
     "agy": "✦ agy",
     "codex": "󰚩 codex",
-    "claude": "󱜙 claude",
+    "claude": "✻ claude",
     "opencode": " opencode",
     "gemini": "󰊭 gemini",
     "cursor": "󰆿 cursor",
