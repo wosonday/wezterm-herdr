@@ -390,7 +390,7 @@ local function update_bar_status(window)
     local right_items = {}
     local function right_item(fg, text, bold, fill)
         if #right_items > 0 then
-            push_seg(right_items, bg, bg, '     ', false)
+            push_seg(right_items, bg, bg, '        ', false)
         else
             push_seg(right_items, bg, bg, '  ', false)
         end
@@ -430,7 +430,7 @@ local function update_bar_status(window)
     right_item(STATUS.time, icon('md_clock_outline', 'T') .. '  ' .. wezterm.strftime('%H:%M'), true)
 
     if #right_items > 0 then
-        push_seg(right_items, bg, bg, '     ', false)
+        push_seg(right_items, bg, bg, '        ', false)
     end
     window:set_right_status(#right_items > 0 and wezterm.format(right_items) or '')
 end
