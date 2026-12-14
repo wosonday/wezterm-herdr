@@ -140,7 +140,10 @@ Mở ghép ở cạnh phải tab hiện tại (`FILES` ở trên, `CHANGES` ở 
 
 ## 5. Lưu ý nhanh khi thao tác
 
-- **Gõ tiếng Việt với EVKey64 / UniKey trong Herdr:** `.wezterm.lua` đã tắt `allow_win32_input_mode` và bật `use_ime = true`; `$PROFILE` ép console chạy UTF-8 (`65001`). Nếu mới sửa config, bấm `Ctrl+Shift+R` trong WezTerm và mở tab/pane mới.
+- **Gõ tiếng Việt với EVKey64 / UniKey trong Herdr:**
+  - **WezTerm:** bật `allow_win32_input_mode = true` (để truyền UTF-16 chuẩn qua `CSI ?9001h` tới `herdr.exe`), `use_ime = true`, `ime_preedit_rendering = 'Builtin'`.
+  - **Herdr (`config.toml`):** bật `[experimental] reveal_hidden_cursor_for_cjk_ime = true` để neo con trỏ IME gõ trực tiếp trên dòng.
+  - **EVKey64 (`Trường hợp đặc biệt`):** đặt `wezterm-gui.exe` ở **Kiểu gõ: Telex** (hoặc *Mặc định*, không để *Simple Telex*) và **Cơ chế: IME** (tránh *Keyboard Hook* gửi `Backspace` xuyên 2 lớp ConPTY); giữ bàn phím Windows ở `ENG - US`. Nếu mới sửa config, bấm `Ctrl+Shift+R` trong WezTerm (hoặc mở lại cửa sổ WezTerm).
 - **Reload nhanh sau khi chỉnh config:**
   - WezTerm: `Ctrl+Shift+R`
   - Herdr TUI: `Ctrl+B Shift+R` (hoặc chạy `herdr server reload-config` — không cần tắt `herdr server`).

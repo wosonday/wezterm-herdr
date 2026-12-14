@@ -211,3 +211,7 @@ command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle changes'
 key = "prefix+f"
 type = "shell"
 command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle files'
+
+[experimental]
+# Expose focused pane cursor anchor to WezTerm so EVKey/Windows IME pre-edit renders inline
+reveal_hidden_cursor_for_cjk_ime = true
