@@ -58,11 +58,12 @@ function Quote-CmdArg {
 
 $HerdrDir = if ($env:APPDATA) { Join-Path $env:APPDATA 'herdr' } else { Join-Path $HOME 'AppData\Roaming\herdr' }
 $Targets = [ordered]@{
-    WezTerm   = Join-Path $HOME '.wezterm.lua'
-    HerdrCfg  = Join-Path $HerdrDir 'config.toml'
-    Drawer    = Join-Path $HerdrDir 'right_drawer.py'
-    Starship  = Join-Path $HOME '.config\starship.toml'
-    PwshProf  = Resolve-PwshProfilePath
+    WezTerm     = Join-Path $HOME '.wezterm.lua'
+    HerdrCfg    = Join-Path $HerdrDir 'config.toml'
+    Drawer      = Join-Path $HerdrDir 'right_drawer.py'
+    AgentHelper = Join-Path $HerdrDir 'herdr_agents.py'
+    Starship    = Join-Path $HOME '.config\starship.toml'
+    PwshProf    = Resolve-PwshProfilePath
 }
 
 $PythonExe = Resolve-PythonExe
@@ -116,11 +117,12 @@ if (-not $NoBackup) {
     if (-not $DryRun) {
         $null = New-Item -ItemType Directory -Path $backupDir -Force
         foreach ($pair in @(
-            @{ Src = $Targets.WezTerm;  Dst = 'wezterm.lua' },
-            @{ Src = $Targets.HerdrCfg; Dst = 'herdr-config.toml' },
-            @{ Src = $Targets.Drawer;   Dst = 'right_drawer.py' },
-            @{ Src = $Targets.Starship; Dst = 'starship.toml' },
-            @{ Src = $Targets.PwshProf; Dst = 'Microsoft.PowerShell_profile.ps1' }
+            @{ Src = $Targets.WezTerm;     Dst = 'wezterm.lua' },
+            @{ Src = $Targets.HerdrCfg;    Dst = 'herdr-config.toml' },
+            @{ Src = $Targets.Drawer;      Dst = 'right_drawer.py' },
+            @{ Src = $Targets.AgentHelper; Dst = 'herdr_agents.py' },
+            @{ Src = $Targets.Starship;    Dst = 'starship.toml' },
+            @{ Src = $Targets.PwshProf;    Dst = 'Microsoft.PowerShell_profile.ps1' }
         )) {
             if (Test-Path $pair.Src) {
                 Copy-Item -Path $pair.Src -Destination (Join-Path $backupDir $pair.Dst) -Force
@@ -142,6 +144,7 @@ if ($DryRun) {
     Write-Host "  [DryRun] Copy wezterm\.wezterm.lua -> $($Targets.WezTerm)"
     Write-Host "  [DryRun] Render herdr\config.toml -> $($Targets.HerdrCfg)"
     Write-Host "  [DryRun] Copy herdr\right_drawer.py -> $($Targets.Drawer)"
+    Write-Host "  [DryRun] Copy herdr\herdr_agents.py -> $($Targets.AgentHelper)"
     Write-Host "  [DryRun] Copy starship\starship.toml -> $($Targets.Starship)"
     Write-Host "  [DryRun] Copy powershell\Microsoft.PowerShell_profile.ps1 -> $($Targets.PwshProf)"
 } else {
@@ -154,6 +157,7 @@ if ($DryRun) {
 
     Copy-Item -Path (Join-Path $RepoRoot 'wezterm\.wezterm.lua') -Destination $Targets.WezTerm -Force
     Copy-Item -Path (Join-Path $RepoRoot 'herdr\right_drawer.py') -Destination $Targets.Drawer -Force
+    Copy-Item -Path (Join-Path $RepoRoot 'herdr\herdr_agents.py') -Destination $Targets.AgentHelper -Force
     Copy-Item -Path (Join-Path $RepoRoot 'starship\starship.toml') -Destination $Targets.Starship -Force
     Copy-Item -Path (Join-Path $RepoRoot 'powershell\Microsoft.PowerShell_profile.ps1') -Destination $Targets.PwshProf -Force
     [System.IO.File]::WriteAllText($Targets.HerdrCfg, $renderedHerdrCfg, [System.Text.UTF8Encoding]::new($false))

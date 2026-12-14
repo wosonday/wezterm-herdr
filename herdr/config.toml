@@ -19,9 +19,9 @@ default_shell = "{{DEFAULT_SHELL}}"
 new_cwd = "follow"
 
 [ui]
-sidebar_width = 22
-sidebar_min_width = 18
-sidebar_max_width = 28
+sidebar_width = 26
+sidebar_min_width = 20
+sidebar_max_width = 34
 sidebar_collapsed_mode = "compact"
 mouse_capture = true
 copy_on_select = true
@@ -37,7 +37,7 @@ tab_bar_position = "bottom"
 tab_bar_right = [{ type = "zoom" }]
 window_title = "herdr: {workspace}/{tab}"
 agent_panel_sort = "spaces"
-status_indicators = "symbols"
+status_indicators = "dots"
 
 [ui.sidebar.spaces]
 row_gap = 0
@@ -54,9 +54,69 @@ row_gap = 0
 rows = [
   [
     "state_icon",
-    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
-    { token = "tab", fg = "#989da8", dim = true },
-    { token = "agent", fg = "#8aa6c9", dim = true },
+    { token = "agent", fg = "#8aa6c9", bold = true, dim = false },
+    { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
+    { token = "tab", fg = "#989da8", bold = false, dim = true },
+  ],
+  [
+    { token = "$subagent", fg = "#7fb5b5", bold = false, dim = true },
+  ],
+]
+
+[ui.sidebar.agents.rows_by_agent]
+agy = [
+  [
+    "state_icon",
+    { token = "agent", fg = "#cba6f7", bold = true, dim = false },
+    { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
+    { token = "tab", fg = "#989da8", bold = false, dim = true },
+  ],
+  [
+    { token = "$subagent", fg = "#b39bc8", bold = false, dim = true },
+  ],
+]
+codex = [
+  [
+    "state_icon",
+    { token = "agent", fg = "#86b89a", bold = true, dim = false },
+    { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
+    { token = "tab", fg = "#989da8", bold = false, dim = true },
+  ],
+  [
+    { token = "$subagent", fg = "#7fb5b5", bold = false, dim = true },
+  ],
+]
+claude = [
+  [
+    "state_icon",
+    { token = "agent", fg = "#cf9c78", bold = true, dim = false },
+    { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
+    { token = "tab", fg = "#989da8", bold = false, dim = true },
+  ],
+  [
+    { token = "$subagent", fg = "#d4b87c", bold = false, dim = true },
+  ],
+]
+opencode = [
+  [
+    "state_icon",
+    { token = "agent", fg = "#89dceb", bold = true, dim = false },
+    { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
+    { token = "tab", fg = "#989da8", bold = false, dim = true },
+  ],
+  [
+    { token = "$subagent", fg = "#7fb5b5", bold = false, dim = true },
+  ],
+]
+gemini = [
+  [
+    "state_icon",
+    { token = "agent", fg = "#8aa6c9", bold = true, dim = false },
+    { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
+    { token = "tab", fg = "#989da8", bold = false, dim = true },
+  ],
+  [
+    { token = "$subagent", fg = "#7fb5b5", bold = false, dim = true },
   ],
 ]
 
