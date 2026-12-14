@@ -39,8 +39,8 @@ if IS_WINDOWS then
     local wsl_distro = os.getenv('WEZTERM_WSL_DISTRO')
 
     config.launch_menu = {
-        { label = 'Herdr Workspace',       args = { 'herdr.exe' } },
-        { label = 'AGM TUI',               args = { 'agm.exe', 'tui' } },
+        { label = 'Herdr Workspace',       args = { 'cmd.exe', '/d', '/c', 'chcp 65001 >nul && herdr.exe' } },
+        { label = 'AGM TUI',               args = { 'cmd.exe', '/d', '/c', 'chcp 65001 >nul && agm.exe tui' } },
         { label = 'PowerShell 7',           args = { 'pwsh.exe', '-NoLogo' } },
         { label = 'Windows PowerShell 5.1', args = { 'powershell.exe', '-NoLogo' } },
         { label = 'Command Prompt',         args = { 'cmd.exe' } },
@@ -203,14 +203,14 @@ config.integrated_title_buttons = { 'Hide', 'Maximize', 'Close' }
 
 -- Translucent background (Acrylic on Windows 11; toggle with Ctrl+Shift+O)
 config.window_background_opacity = 0.92
-config.use_ime = true
-config.ime_preedit_rendering = 'Builtin'
 config.enable_kitty_keyboard = false
 if IS_WINDOWS then
     config.integrated_title_button_style = 'Windows'
     config.win32_system_backdrop = 'Acrylic'
-    config.allow_win32_input_mode = true   -- required by Herdr (CSI ?9001h) to receive lossless UTF-16 Unicode via ReadConsoleInputW regardless of CP437
+    config.allow_win32_input_mode = false  -- prevent Win32 Input Mode from dropping EVKey Keyboard Hook synthetic Unicode keys
+    config.use_ime = false                 -- disable Win32 IME interception so EVKey Keyboard Hook works without pre-edit
 elseif IS_LINUX then
+    config.use_ime = true
     config.integrated_title_button_style = 'Gnome'
     config.enable_wayland = true
 end

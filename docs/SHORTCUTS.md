@@ -141,9 +141,8 @@ Mở ghép ở cạnh phải tab hiện tại (`FILES` ở trên, `CHANGES` ở 
 ## 5. Lưu ý nhanh khi thao tác
 
 - **Gõ tiếng Việt với EVKey64 / UniKey trong Herdr:**
-  - **WezTerm:** bật `allow_win32_input_mode = true` (để truyền UTF-16 chuẩn qua `CSI ?9001h` tới `herdr.exe`), `use_ime = true`, `ime_preedit_rendering = 'Builtin'`.
-  - **Herdr (`config.toml`):** bật `[experimental] reveal_hidden_cursor_for_cjk_ime = true` để neo con trỏ IME gõ trực tiếp trên dòng.
-  - **EVKey64 (`Trường hợp đặc biệt`):** đặt `wezterm-gui.exe` ở **Kiểu gõ: Telex** (hoặc *Mặc định*, không để *Simple Telex*) và **Cơ chế: IME** (tránh *Keyboard Hook* gửi `Backspace` xuyên 2 lớp ConPTY); giữ bàn phím Windows ở `ENG - US`. Nếu mới sửa config, bấm `Ctrl+Shift+R` trong WezTerm (hoặc mở lại cửa sổ WezTerm).
+  - **WezTerm (Windows):** tắt `use_ime = false` và `allow_win32_input_mode = false` (dùng `use_ime = true` trên Linux/macOS); Launch Menu tự chạy `chcp 65001` trước khi vào `herdr.exe` (hoặc chạy `herdr` từ `pwsh` đã ép UTF-8).
+  - **EVKey64 (`Trường hợp đặc biệt`):** đặt `wezterm-gui.exe` ở **Kiểu gõ: Telex** và **Cơ chế: Keyboard Hook** (không tạo chữ ảo nên gõ `/` trong agent ăn ngay). Nếu vẫn sót phím, mở **EVKey → Hệ thống** bật thêm **Gửi phím kiểu chuẩn**; giữ bàn phím Windows ở `ENG - US`. Nếu mới sửa config, detach Herdr (`Ctrl+B q`), đóng mở lại cửa sổ WezTerm rồi gắn lại.
 - **Reload nhanh sau khi chỉnh config:**
   - WezTerm: `Ctrl+Shift+R`
   - Herdr TUI: `Ctrl+B Shift+R` (hoặc chạy `herdr server reload-config` — không cần tắt `herdr server`).
