@@ -207,7 +207,7 @@ config.enable_kitty_keyboard = false
 if IS_WINDOWS then
     config.integrated_title_button_style = 'Windows'
     config.win32_system_backdrop = 'Acrylic'
-    config.allow_win32_input_mode = false  -- prevent Win32 Input Mode from dropping EVKey Keyboard Hook synthetic Unicode keys
+    config.allow_win32_input_mode = true   -- required by Herdr (CSI ?9001h / windows_vti.rs) to receive lossless Win32 key events
     config.use_ime = false                 -- disable Win32 IME interception so EVKey Keyboard Hook works without pre-edit
 elseif IS_LINUX then
     config.use_ime = true

@@ -141,7 +141,7 @@ Mở ghép ở cạnh phải tab hiện tại (`FILES` ở trên, `CHANGES` ở 
 ## 5. Lưu ý nhanh khi thao tác
 
 - **Gõ tiếng Việt với EVKey64 / UniKey trong Herdr:**
-  - **WezTerm (Windows):** tắt `use_ime = false` và `allow_win32_input_mode = false` (dùng `use_ime = true` trên Linux/macOS); Launch Menu tự chạy `chcp 65001` trước khi vào `herdr.exe` (hoặc chạy `herdr` từ `pwsh` đã ép UTF-8).
+  - **WezTerm (Windows):** đặt `use_ime = false` (tránh chữ ảo) và `allow_win32_input_mode = true` (để khớp `CSI ?9001h` / `windows_vti.rs` của Herdr; dùng `use_ime = true` trên Linux/macOS); Launch Menu tự chạy `chcp 65001` trước khi vào `herdr.exe`.
   - **EVKey64 (`Trường hợp đặc biệt`):** đặt `wezterm-gui.exe` ở **Kiểu gõ: Telex** và **Cơ chế: Keyboard Hook** (không tạo chữ ảo nên gõ `/` trong agent ăn ngay). Nếu vẫn sót phím, mở **EVKey → Hệ thống** bật thêm **Gửi phím kiểu chuẩn**; giữ bàn phím Windows ở `ENG - US`. Nếu mới sửa config, detach Herdr (`Ctrl+B q`), đóng mở lại cửa sổ WezTerm rồi gắn lại.
 - **Reload nhanh sau khi chỉnh config:**
   - WezTerm: `Ctrl+Shift+R`
