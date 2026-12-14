@@ -61,6 +61,7 @@ $Targets = [ordered]@{
     WezTerm     = Join-Path $HOME '.wezterm.lua'
     HerdrCfg    = Join-Path $HerdrDir 'config.toml'
     Drawer      = Join-Path $HerdrDir 'right_drawer.py'
+    AgentsTree  = Join-Path $HerdrDir 'agents_tree.py'
     AgentHelper = Join-Path $HerdrDir 'herdr_agents.py'
     Starship    = Join-Path $HOME '.config\starship.toml'
     PwshProf    = Resolve-PwshProfilePath
@@ -120,6 +121,7 @@ if (-not $NoBackup) {
             @{ Src = $Targets.WezTerm;     Dst = 'wezterm.lua' },
             @{ Src = $Targets.HerdrCfg;    Dst = 'herdr-config.toml' },
             @{ Src = $Targets.Drawer;      Dst = 'right_drawer.py' },
+            @{ Src = $Targets.AgentsTree;  Dst = 'agents_tree.py' },
             @{ Src = $Targets.AgentHelper; Dst = 'herdr_agents.py' },
             @{ Src = $Targets.Starship;    Dst = 'starship.toml' },
             @{ Src = $Targets.PwshProf;    Dst = 'Microsoft.PowerShell_profile.ps1' }
@@ -138,12 +140,14 @@ $herdrTemplate = Get-Content -Path (Join-Path $RepoRoot 'herdr\config.toml') -Ra
 $renderedHerdrCfg = $herdrTemplate.
     Replace('{{DEFAULT_SHELL}}', 'pwsh.exe').
     Replace('{{PYTHON_EXE}}', (Quote-CmdArg $PythonForHerdr)).
-    Replace('{{RIGHT_DRAWER_PY}}', (Quote-CmdArg $Targets.Drawer))
+    Replace('{{RIGHT_DRAWER_PY}}', (Quote-CmdArg $Targets.Drawer)).
+    Replace('{{AGENTS_TREE_PY}}', (Quote-CmdArg $Targets.AgentsTree))
 
 if ($DryRun) {
     Write-Host "  [DryRun] Copy wezterm\.wezterm.lua -> $($Targets.WezTerm)"
     Write-Host "  [DryRun] Render herdr\config.toml -> $($Targets.HerdrCfg)"
     Write-Host "  [DryRun] Copy herdr\right_drawer.py -> $($Targets.Drawer)"
+    Write-Host "  [DryRun] Copy herdr\agents_tree.py -> $($Targets.AgentsTree)"
     Write-Host "  [DryRun] Copy herdr\herdr_agents.py -> $($Targets.AgentHelper)"
     Write-Host "  [DryRun] Copy starship\starship.toml -> $($Targets.Starship)"
     Write-Host "  [DryRun] Copy powershell\Microsoft.PowerShell_profile.ps1 -> $($Targets.PwshProf)"
@@ -157,6 +161,7 @@ if ($DryRun) {
 
     Copy-Item -Path (Join-Path $RepoRoot 'wezterm\.wezterm.lua') -Destination $Targets.WezTerm -Force
     Copy-Item -Path (Join-Path $RepoRoot 'herdr\right_drawer.py') -Destination $Targets.Drawer -Force
+    Copy-Item -Path (Join-Path $RepoRoot 'herdr\agents_tree.py') -Destination $Targets.AgentsTree -Force
     Copy-Item -Path (Join-Path $RepoRoot 'herdr\herdr_agents.py') -Destination $Targets.AgentHelper -Force
     Copy-Item -Path (Join-Path $RepoRoot 'starship\starship.toml') -Destination $Targets.Starship -Force
     Copy-Item -Path (Join-Path $RepoRoot 'powershell\Microsoft.PowerShell_profile.ps1') -Destination $Targets.PwshProf -Force

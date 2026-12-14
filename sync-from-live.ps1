@@ -67,6 +67,11 @@ if (Test-Path $liveHerdrCfg) {
         "(?m)^command\s*=\s*'.*?right_drawer\.py(?:`"|')?\s+toggle\s+(changes|files)'\s*$",
         "command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle `$1'"
     )
+    $cfgText = [regex]::Replace(
+        $cfgText,
+        "(?m)^command\s*=\s*'.*?agents_tree\.py(?:`"|')?\s+(toggle|view --auto-close)'\s*$",
+        "command = '{{PYTHON_EXE}} {{AGENTS_TREE_PY}} `$1'"
+    )
     Write-Utf8Lf -Path (Join-Path $RepoRoot 'herdr\config.toml') -Content $cfgText
     Write-Host 'Synced herdr/config.toml'
 }

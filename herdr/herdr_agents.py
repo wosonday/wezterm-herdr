@@ -23,6 +23,36 @@ DEFAULT_AGENT_GLYPH = "󰚩"
 DEFAULT_SUBAGENT_GLYPH = "󱙺"
 
 
+def _default_herdr_dir() -> Path:
+    if os.name == "nt":
+        appdata = os.environ.get("APPDATA")
+        if appdata:
+            return Path(appdata) / "herdr"
+    else:
+        xdg = os.environ.get("XDG_CONFIG_HOME")
+        cfg_root = Path(xdg) if xdg else (Path.home() / ".config")
+        return cfg_root / "herdr"
+    return Path(__file__).resolve().parent
+
+
+SUBAGENTS_FILE = _default_herdr_dir() / ".agents-subagents.json"
+
+
+def _load_subagents() -> dict:
+    if not SUBAGENTS_FILE.exists():
+        return {}
+    try:
+        data = json.loads(SUBAGENTS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _save_subagents(data: dict) -> None:
+    SUBAGENTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    SUBAGENTS_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
 def _detect_herdr_exe() -> str | None:
     found = shutil.which("herdr")
     if found:
@@ -99,6 +129,9 @@ def cmd_subagent_set(hb: str, name: str, pane_id: str | None, logo: str) -> int:
     if res.returncode != 0:
         sys.stderr.write(res.stderr.strip() + "\n")
         return res.returncode
+    subs = _load_subagents()
+    subs[pid] = {"name": name, "logo": logo}
+    _save_subagents(subs)
     print(f"{pid}: subagent -> {val.strip()}")
     return 0
 
@@ -109,6 +142,9 @@ def cmd_subagent_clear(hb: str, pane_id: str | None) -> int:
     if res.returncode != 0:
         sys.stderr.write(res.stderr.strip() + "\n")
         return res.returncode
+    subs = _load_subagents()
+    subs.pop(pid, None)
+    _save_subagents(subs)
     print(f"{pid}: subagent cleared")
     return 0
 

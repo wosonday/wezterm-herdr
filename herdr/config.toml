@@ -53,9 +53,6 @@ rows = [
 row_gap = 0
 rows = [
   [
-    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
-  ],
-  [
     "state_icon",
     { token = "agent", fg = "#8aa6c9", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -69,9 +66,6 @@ rows = [
 [ui.sidebar.agents.rows_by_agent]
 agy = [
   [
-    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
-  ],
-  [
     "state_icon",
     { token = "agent", fg = "#cba6f7", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -82,9 +76,6 @@ agy = [
   ],
 ]
 codex = [
-  [
-    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
-  ],
   [
     "state_icon",
     { token = "agent", fg = "#86b89a", bold = true, dim = false },
@@ -97,9 +88,6 @@ codex = [
 ]
 claude = [
   [
-    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
-  ],
-  [
     "state_icon",
     { token = "agent", fg = "#cf9c78", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -111,9 +99,6 @@ claude = [
 ]
 opencode = [
   [
-    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
-  ],
-  [
     "state_icon",
     { token = "agent", fg = "#89dceb", bold = true, dim = false },
     { token = "pane", fg = "#e4e6eb", bold = false, dim = false },
@@ -124,9 +109,6 @@ opencode = [
   ],
 ]
 gemini = [
-  [
-    { token = "workspace", fg = "#e4e6eb", bold = true, dim = false },
-  ],
   [
     "state_icon",
     { token = "agent", fg = "#8aa6c9", bold = true, dim = false },
@@ -211,3 +193,17 @@ command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle changes'
 key = "prefix+f"
 type = "shell"
 command = '{{PYTHON_EXE}} {{RIGHT_DRAWER_PY}} toggle files'
+
+# Agents Tree (collapsible space-grouped docked sidebar)
+[[keys.command]]
+key = "prefix+t"
+type = "shell"
+command = '{{PYTHON_EXE}} {{AGENTS_TREE_PY}} toggle'
+
+# Agents Tree popup (instant click-to-focus)
+[[keys.command]]
+key = "prefix+shift+a"
+type = "popup"
+command = '{{PYTHON_EXE}} {{AGENTS_TREE_PY}} view --auto-close'
+width = "36%"
+height = "75%"

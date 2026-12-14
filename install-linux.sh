@@ -34,6 +34,7 @@ XDG_CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 WEZTERM_TARGET="$XDG_CFG/wezterm/wezterm.lua"
 HERDR_CFG_TARGET="$XDG_CFG/herdr/config.toml"
 DRAWER_TARGET="$XDG_CFG/herdr/right_drawer.py"
+TREE_TARGET="$XDG_CFG/herdr/agents_tree.py"
 AGENTS_TARGET="$XDG_CFG/herdr/herdr_agents.py"
 STARSHIP_TARGET="$XDG_CFG/starship.toml"
 BASHRC_TARGET="$HOME/.bashrc"
@@ -54,6 +55,7 @@ echo "==> Target paths resolved"
 echo "  WezTerm   : $WEZTERM_TARGET"
 echo "  HerdrCfg  : $HERDR_CFG_TARGET"
 echo "  Drawer    : $DRAWER_TARGET"
+echo "  AgentsTree: $TREE_TARGET"
 echo "  Agents    : $AGENTS_TARGET"
 echo "  Starship  : $STARSHIP_TARGET"
 echo "  Bashrc    : $BASHRC_TARGET"
@@ -224,6 +226,7 @@ if [ "$NO_BACKUP" -eq 0 ]; then
         [ -f "$WEZTERM_TARGET" ] && cp "$WEZTERM_TARGET" "$BACKUP_DIR/wezterm.lua"
         [ -f "$HERDR_CFG_TARGET" ] && cp "$HERDR_CFG_TARGET" "$BACKUP_DIR/herdr-config.toml"
         [ -f "$DRAWER_TARGET" ] && cp "$DRAWER_TARGET" "$BACKUP_DIR/right_drawer.py"
+        [ -f "$TREE_TARGET" ] && cp "$TREE_TARGET" "$BACKUP_DIR/agents_tree.py"
         [ -f "$AGENTS_TARGET" ] && cp "$AGENTS_TARGET" "$BACKUP_DIR/herdr_agents.py"
         [ -f "$STARSHIP_TARGET" ] && cp "$STARSHIP_TARGET" "$BACKUP_DIR/starship.toml"
         [ -f "$BASHRC_TARGET" ] && cp "$BASHRC_TARGET" "$BACKUP_DIR/.bashrc"
@@ -236,6 +239,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     echo "  [DryRun] Copy wezterm/.wezterm.lua -> $WEZTERM_TARGET"
     echo "  [DryRun] Render herdr/config.toml -> $HERDR_CFG_TARGET"
     echo "  [DryRun] Copy herdr/right_drawer.py -> $DRAWER_TARGET"
+    echo "  [DryRun] Copy herdr/agents_tree.py -> $TREE_TARGET"
     echo "  [DryRun] Copy herdr/herdr_agents.py -> $AGENTS_TARGET"
     echo "  [DryRun] Copy starship/starship.toml -> $STARSHIP_TARGET"
     echo "  [DryRun] Inject Graphite block into $BASHRC_TARGET"
@@ -250,20 +254,23 @@ mkdir -p "$(dirname "$WEZTERM_TARGET")" "$(dirname "$HERDR_CFG_TARGET")" "$(dirn
 tr -d '\r' < "$SCRIPT_DIR/wezterm/.wezterm.lua" > "$WEZTERM_TARGET"
 tr -d '\r' < "$SCRIPT_DIR/herdr/right_drawer.py" > "$DRAWER_TARGET"
 chmod +x "$DRAWER_TARGET"
+tr -d '\r' < "$SCRIPT_DIR/herdr/agents_tree.py" > "$TREE_TARGET"
+chmod +x "$TREE_TARGET"
 tr -d '\r' < "$SCRIPT_DIR/herdr/herdr_agents.py" > "$AGENTS_TARGET"
 chmod +x "$AGENTS_TARGET"
 tr -d '\r' < "$SCRIPT_DIR/starship/starship.toml" > "$STARSHIP_TARGET"
 
 if [ -n "$PYTHON_BIN" ]; then
-    "$PYTHON_BIN" - "$SCRIPT_DIR/herdr/config.toml" "$HERDR_CFG_TARGET" "$DEFAULT_SHELL" "$PYTHON_FOR_HERDR" "$DRAWER_TARGET" <<'PY'
+    "$PYTHON_BIN" - "$SCRIPT_DIR/herdr/config.toml" "$HERDR_CFG_TARGET" "$DEFAULT_SHELL" "$PYTHON_FOR_HERDR" "$DRAWER_TARGET" "$TREE_TARGET" <<'PY'
 import pathlib, shlex, sys
 
-src, dst, default_shell, py_exe, drawer = sys.argv[1:6]
+src, dst, default_shell, py_exe, drawer, tree = sys.argv[1:7]
 text = pathlib.Path(src).read_text(encoding="utf-8").replace("\r\n", "\n")
 text = (
     text.replace("{{DEFAULT_SHELL}}", default_shell)
         .replace("{{PYTHON_EXE}}", shlex.quote(py_exe))
         .replace("{{RIGHT_DRAWER_PY}}", shlex.quote(drawer))
+        .replace("{{AGENTS_TREE_PY}}", shlex.quote(tree))
 )
 pathlib.Path(dst).write_text(text, encoding="utf-8", newline="\n")
 PY
@@ -271,7 +278,8 @@ else
     tr -d '\r' < "$SCRIPT_DIR/herdr/config.toml" | \
         sed -e "s|{{DEFAULT_SHELL}}|$DEFAULT_SHELL|g" \
             -e "s|{{PYTHON_EXE}}|$PYTHON_FOR_HERDR|g" \
-            -e "s|{{RIGHT_DRAWER_PY}}|$DRAWER_TARGET|g" > "$HERDR_CFG_TARGET"
+            -e "s|{{RIGHT_DRAWER_PY}}|$DRAWER_TARGET|g" \
+            -e "s|{{AGENTS_TREE_PY}}|$TREE_TARGET|g" > "$HERDR_CFG_TARGET"
 fi
 
 inject_rc() {
