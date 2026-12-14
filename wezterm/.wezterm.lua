@@ -215,7 +215,7 @@ elseif IS_LINUX then
 end
 
 -- =========================================================
--- 5. TAB BAR & RESPONSIVE SCALING
+-- 5. TAB BAR
 -- =========================================================
 
 config.enable_tab_bar = true
@@ -225,40 +225,16 @@ config.tab_bar_at_bottom = false
 config.tab_max_width = 32
 config.switch_to_last_active_tab_when_closing_tab = true
 
--- Cache logical widths by mux window ID (format-tab-title must stay synchronous)
-local widths = {}
-
-local function logical_width(window)
-    local d = window:get_dimensions()
-    if not d or (d.pixel_width or 0) <= 0 then
-        return
+-- Clear any stale bar overrides left over from earlier auto-scaling runs on reload
+wezterm.on('window-config-reloaded', function(window, _)
+    local o = window:get_config_overrides()
+    if o and (o.window_frame ~= nil or o.tab_max_width ~= nil or o.command_palette_font_size ~= nil) then
+        o.window_frame = nil
+        o.tab_max_width = nil
+        o.command_palette_font_size = nil
+        window:set_config_overrides(o)
     end
-    local dpi = (d.dpi or 0) > 0 and d.dpi or 96
-    local w = d.pixel_width * 96 / dpi
-    widths[window:window_id()] = w
-    return w
-end
-
--- Avoid calling set_config_overrides on window_frame during drag/DPI transitions
--- so Windows WM_DPICHANGED handles cross-monitor scaling cleanly.
-wezterm.on('window-resized', function(window, _)
-    logical_width(window)
 end)
-
--- Shared layout policy for tab titles and status density
-local function bar_layout(w, n)
-    local room = w - 110 * n
-    if w >= 1200 and room >= 660 then
-        return 4, 640
-    elseif w >= 950 and room >= 520 then
-        return 3, 510
-    elseif w >= 640 and room >= 350 then
-        return 2, 340
-    elseif w >= 400 and room >= 270 then
-        return 1, 260
-    end
-    return 0, 220
-end
 
 local function shorten(s, limit)
     if limit <= 0 then return '' end
@@ -287,7 +263,7 @@ local PROCESS_ICONS = {
 local terminal = icon('dev_terminal', '>')
 local magnify = icon('md_magnify', 'Z')
 
-wezterm.on('format-tab-title', function(tab, tabs, _, _, _, max_width)
+wezterm.on('format-tab-title', function(tab, _, _, _, _, max_width)
     local pane = tab.active_pane or {}
     local proc = basename((pane.foreground_process_name or ''):lower())
     local title = (pane.title or ''):gsub('%c', ' ')
@@ -303,14 +279,7 @@ wezterm.on('format-tab-title', function(tab, tabs, _, _, _, max_width)
         label = proc ~= '' and proc or 'Shell'
     end
 
-    local w = widths[tab.window_id]
     local limit = max_width
-    if w then
-        local n = math.max(1, #tabs)
-        local _, reserve = bar_layout(w, n)
-        local per_tab = (w - reserve) / n
-        limit = math.min(limit, math.max(3, math.floor((per_tab - 36) / 9)))
-    end
 
     local index = tostring(tab.tab_index + 1)
     local zoom = pane.is_zoomed and (' ' .. magnify) or ''
@@ -391,7 +360,7 @@ config.mouse_bindings = {
 -- 9. STATUS BAR
 -- =========================================================
 
-config.status_update_interval = 250  -- responsive KEY badge for the 2s host_pane table
+config.status_update_interval = 500  -- responsive KEY badge for the 2s host_pane table
 
 local STATUS = {
     key  = '#f38ba8',
@@ -403,13 +372,6 @@ local STATUS = {
 }
 
 local function update_bar_status(window)
-    local w = logical_width(window)
-    if not w then return end
-
-    local mux = window:mux_window()
-    local tabs_count = (mux and #mux:tabs()) or 1
-    local level = bar_layout(w, tabs_count)
-
     -- Match the actual focused or unfocused titlebar
     local bg = window:is_focused() and C.mantle or C.crust
 
@@ -424,13 +386,12 @@ local function update_bar_status(window)
     local left_items = {}
     local function left_item(fg, text, bold, fill)
         if #left_items > 0 then
-            push_seg(left_items, bg, bg, '  ', false)
+            push_seg(left_items, bg, bg, '   ', false)
         else
-            push_seg(left_items, bg, bg, ' ', false)
+            push_seg(left_items, bg, bg, '  ', false)
         end
         if fill then
-            local pad = level >= 3 and '  ' or ' '
-            push_seg(left_items, fill, fg, pad .. text .. pad, bold)
+            push_seg(left_items, fill, fg, '  ' .. text .. '  ', bold)
         else
             push_seg(left_items, bg, fg, text, bold)
         end
@@ -438,44 +399,36 @@ local function update_bar_status(window)
 
     local key = window:active_key_table()
     if key then
-        local label = level >= 3 and shorten(key, 10) or 'KEY'
-        left_item(C.crust, icon('md_keyboard', 'KEY') .. ' ' .. label, true, STATUS.key)
+        left_item(C.crust, icon('md_keyboard', 'KEY') .. ' ' .. shorten(key, 10), true, STATUS.key)
     end
 
-    if level >= 2 then
-        local battery
-        for _, b in ipairs(wezterm.battery_info()) do
-            if not battery or b.state_of_charge < battery.state_of_charge then
-                battery = b
-            end
-        end
-        if battery then
-            local pct = math.floor(battery.state_of_charge * 100 + 0.5)
-            local fg = pct >= 70 and STATUS.high or pct >= 30 and STATUS.mid or STATUS.low
-            local bat_icon = (battery.state == 'Charging')
-                and icon('md_battery_charging', '+')
-                or icon('md_battery', 'B')
-            left_item(fg, bat_icon .. ' ' .. pct .. '%', true)
+    local battery
+    for _, b in ipairs(wezterm.battery_info()) do
+        if not battery or b.state_of_charge < battery.state_of_charge then
+            battery = b
         end
     end
-
-    if level >= 3 then
-        left_item(STATUS.date, icon('md_calendar', 'D') .. ' ' .. wezterm.strftime('%a %d/%m'), false)
+    if battery then
+        local pct = math.floor(battery.state_of_charge * 100 + 0.5)
+        local fg = pct >= 70 and STATUS.high or pct >= 30 and STATUS.mid or STATUS.low
+        local bat_icon = (battery.state == 'Charging')
+            and icon('md_battery_charging', '+')
+            or icon('md_battery', 'B')
+        left_item(fg, bat_icon .. ' ' .. pct .. '%', true)
     end
 
-    if level >= 1 and (level > 1 or not key) then
-        left_item(STATUS.time, icon('md_clock_outline', 'T') .. ' ' .. wezterm.strftime('%H:%M'), true)
-    end
+    left_item(STATUS.date, icon('md_calendar', 'D') .. ' ' .. wezterm.strftime('%a %d/%m'), false)
+    left_item(STATUS.time, icon('md_clock_outline', 'T') .. ' ' .. wezterm.strftime('%H:%M'), true)
 
     if #left_items > 0 then
-        push_seg(left_items, bg, C.overlay0, ' │ ', false)
+        push_seg(left_items, bg, bg, '    ', false)
     end
     window:set_left_status(#left_items > 0 and wezterm.format(left_items) or '')
 
-    -- RIGHT STATUS: quiet borderless non-default workspace indicator (spacious windows only)
+    -- RIGHT STATUS: quiet borderless non-default workspace indicator
     local workspace = window:active_workspace()
     local right = ''
-    if level == 4 and workspace ~= '' and workspace ~= 'default' then
+    if workspace ~= '' and workspace ~= 'default' then
         local ws_items = {}
         push_seg(
             ws_items,
