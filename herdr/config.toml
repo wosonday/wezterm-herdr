@@ -37,7 +37,7 @@ tab_bar_position = "bottom"
 tab_bar_right = [{ type = "zoom" }]
 window_title = "herdr: {workspace}/{tab}"
 agent_panel_sort = "spaces"
-status_indicators = "dots"
+status_indicators = "symbols"
 
 [ui.sidebar.spaces]
 row_gap = 0
@@ -139,7 +139,7 @@ gemini = [
 ]
 
 [ui.toast]
-delivery = "system"
+delivery = "terminal"
 
 [keys]
 prefix = "ctrl+b"

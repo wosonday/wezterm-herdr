@@ -5,3 +5,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.bak
+/herdr-app/*
+!/herdr-app/settings.json
+!/herdr-app/keys.json
+!/herdr-app/themes/
+/herdr-app/themes/*
+!/herdr-app/themes/graphite-terminal.json

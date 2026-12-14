@@ -3,22 +3,28 @@ set -euo pipefail
 
 INSTALL_CLI=0
 INSTALL_FONTS=0
+SKIP_HERDR_APP=0
+INSTALL_HERDR_APP_KEYS=0
 NO_BACKUP=0
 DRY_RUN=0
 
 for arg in "$@"; do
     case "$arg" in
-        --install-cli)   INSTALL_CLI=1 ;;
-        --install-fonts) INSTALL_FONTS=1 ;;
-        --no-backup)     NO_BACKUP=1 ;;
-        --dry-run)       DRY_RUN=1 ;;
+        --install-cli)           INSTALL_CLI=1 ;;
+        --install-fonts)         INSTALL_FONTS=1 ;;
+        --skip-herdr-app)        SKIP_HERDR_APP=1 ;;
+        --install-herdr-app-keys) INSTALL_HERDR_APP_KEYS=1 ;;
+        --no-backup)             NO_BACKUP=1 ;;
+        --dry-run)               DRY_RUN=1 ;;
         -h|--help)
             cat <<'USAGE'
 Usage: ./install-linux.sh [OPTIONS]
-  --install-cli    Download starship, zoxide, fzf, eza, bat, rg, fd into ~/.local/bin (no sudo)
-  --install-fonts  Download JetBrains Mono & Geist fonts into ~/.local/share/fonts (no sudo)
-  --no-backup      Skip backing up existing configs
-  --dry-run        Print planned actions without modifying any files
+  --install-cli            Download starship, zoxide, fzf, eza, bat, rg, fd into ~/.local/bin (no sudo)
+  --install-fonts          Download JetBrains Mono & Geist fonts into ~/.local/share/fonts (no sudo)
+  --skip-herdr-app         Skip deploying Herdr Desktop App settings.json
+  --install-herdr-app-keys Also deploy reference herdr-app/keys.json (opts out of auto shortcut upgrades)
+  --no-backup              Skip backing up existing configs
+  --dry-run                Print planned actions without modifying any files
 USAGE
             exit 0
             ;;
@@ -36,6 +42,9 @@ HERDR_CFG_TARGET="$XDG_CFG/herdr/config.toml"
 DRAWER_TARGET="$XDG_CFG/herdr/right_drawer.py"
 AGENTS_TARGET="$XDG_CFG/herdr/herdr_agents.py"
 STARSHIP_TARGET="$XDG_CFG/starship.toml"
+HERDR_APP_DIR="${HERDR_APP_HOME:-$XDG_CFG/herdr-app}"
+HERDR_APP_SETTINGS="$HERDR_APP_DIR/settings.json"
+HERDR_APP_KEYS="$HERDR_APP_DIR/keys.json"
 BASHRC_TARGET="$HOME/.bashrc"
 ZSHRC_TARGET="$HOME/.zshrc"
 
@@ -56,6 +65,14 @@ echo "  HerdrCfg  : $HERDR_CFG_TARGET"
 echo "  Drawer    : $DRAWER_TARGET"
 echo "  Agents    : $AGENTS_TARGET"
 echo "  Starship  : $STARSHIP_TARGET"
+if [ "$SKIP_HERDR_APP" -eq 0 ]; then
+    echo "  HerdrApp  : $HERDR_APP_SETTINGS"
+    if [ "$INSTALL_HERDR_APP_KEYS" -eq 1 ]; then
+        echo "  HerdrKeys : $HERDR_APP_KEYS"
+    else
+        echo "  HerdrKeys : (skipped by default; pass --install-herdr-app-keys to deploy)"
+    fi
+fi
 echo "  Bashrc    : $BASHRC_TARGET"
 if [ -f "$ZSHRC_TARGET" ] || [ "$(basename "$DEFAULT_SHELL")" = "zsh" ]; then
     echo "  Zshrc     : $ZSHRC_TARGET"
@@ -226,6 +243,12 @@ if [ "$NO_BACKUP" -eq 0 ]; then
         [ -f "$DRAWER_TARGET" ] && cp "$DRAWER_TARGET" "$BACKUP_DIR/right_drawer.py"
         [ -f "$AGENTS_TARGET" ] && cp "$AGENTS_TARGET" "$BACKUP_DIR/herdr_agents.py"
         [ -f "$STARSHIP_TARGET" ] && cp "$STARSHIP_TARGET" "$BACKUP_DIR/starship.toml"
+        if [ "$SKIP_HERDR_APP" -eq 0 ]; then
+            [ -f "$HERDR_APP_SETTINGS" ] && cp "$HERDR_APP_SETTINGS" "$BACKUP_DIR/herdr-app-settings.json"
+            if [ "$INSTALL_HERDR_APP_KEYS" -eq 1 ] && [ -f "$HERDR_APP_KEYS" ]; then
+                cp "$HERDR_APP_KEYS" "$BACKUP_DIR/herdr-app-keys.json"
+            fi
+        fi
         [ -f "$BASHRC_TARGET" ] && cp "$BASHRC_TARGET" "$BACKUP_DIR/.bashrc"
         [ -f "$ZSHRC_TARGET" ] && cp "$ZSHRC_TARGET" "$BACKUP_DIR/.zshrc"
     fi
@@ -238,6 +261,12 @@ if [ "$DRY_RUN" -eq 1 ]; then
     echo "  [DryRun] Copy herdr/right_drawer.py -> $DRAWER_TARGET"
     echo "  [DryRun] Copy herdr/herdr_agents.py -> $AGENTS_TARGET"
     echo "  [DryRun] Copy starship/starship.toml -> $STARSHIP_TARGET"
+    if [ "$SKIP_HERDR_APP" -eq 0 ]; then
+        echo "  [DryRun] Merge herdr-app/settings.json -> $HERDR_APP_SETTINGS"
+        if [ "$INSTALL_HERDR_APP_KEYS" -eq 1 ]; then
+            echo "  [DryRun] Copy herdr-app/keys.json -> $HERDR_APP_KEYS"
+        fi
+    fi
     echo "  [DryRun] Inject Graphite block into $BASHRC_TARGET"
     if [ -f "$ZSHRC_TARGET" ] || [ "$(basename "$DEFAULT_SHELL")" = "zsh" ]; then
         echo "  [DryRun] Inject Graphite block into $ZSHRC_TARGET"
@@ -253,6 +282,67 @@ chmod +x "$DRAWER_TARGET"
 tr -d '\r' < "$SCRIPT_DIR/herdr/herdr_agents.py" > "$AGENTS_TARGET"
 chmod +x "$AGENTS_TARGET"
 tr -d '\r' < "$SCRIPT_DIR/starship/starship.toml" > "$STARSHIP_TARGET"
+
+if [ "$SKIP_HERDR_APP" -eq 0 ]; then
+    mkdir -p "$HERDR_APP_DIR"
+    if [ -n "$PYTHON_BIN" ]; then
+        "$PYTHON_BIN" - "$SCRIPT_DIR/herdr-app/settings.json" "$HERDR_APP_SETTINGS" <<'PY'
+import json
+import os
+import pathlib
+import stat
+import sys
+
+def deep_merge(base, overlay):
+    out = dict(base)
+    for k, v in overlay.items():
+        if isinstance(out.get(k), dict) and isinstance(v, dict):
+            out[k] = deep_merge(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+repo_path = pathlib.Path(sys.argv[1])
+live_path = pathlib.Path(sys.argv[2])
+repo_data = json.loads(repo_path.read_text(encoding="utf-8-sig"))
+merged = repo_data
+prev_mode = None
+if live_path.exists():
+    prev_mode = stat.S_IMODE(live_path.stat().st_mode)
+    try:
+        live_data = json.loads(live_path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"Existing {live_path} contains invalid JSON ({exc}); aborting merge.")
+    if not isinstance(live_data, dict):
+        raise SystemExit(f"Existing {live_path} must contain a JSON object at top level; aborting merge.")
+    merged = deep_merge(live_data, repo_data)
+
+tmp_path = live_path.with_name(f".{live_path.name}.tmp.{os.getpid()}")
+tmp_path.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+if prev_mode is not None:
+    os.chmod(tmp_path, prev_mode)
+os.replace(tmp_path, live_path)
+PY
+    elif [ -f "$HERDR_APP_SETTINGS" ]; then
+        echo "Warning: python3 not found; skipping merge of existing $HERDR_APP_SETTINGS to preserve machine-specific settings." >&2
+    else
+        tmp_settings="$HERDR_APP_DIR/.settings.json.tmp.$$"
+        tr -d '\r' < "$SCRIPT_DIR/herdr-app/settings.json" > "$tmp_settings"
+        mv -f "$tmp_settings" "$HERDR_APP_SETTINGS"
+    fi
+
+    if [ "$INSTALL_HERDR_APP_KEYS" -eq 1 ]; then
+        if [ -n "$PYTHON_BIN" ]; then
+            "$PYTHON_BIN" -m json.tool "$SCRIPT_DIR/herdr-app/keys.json" >/dev/null
+        fi
+        tmp_keys="$HERDR_APP_DIR/.keys.json.tmp.$$"
+        tr -d '\r' < "$SCRIPT_DIR/herdr-app/keys.json" > "$tmp_keys"
+        if [ -f "$HERDR_APP_KEYS" ]; then
+            chmod --reference="$HERDR_APP_KEYS" "$tmp_keys" 2>/dev/null || true
+        fi
+        mv -f "$tmp_keys" "$HERDR_APP_KEYS"
+    fi
+fi
 
 if [ -n "$PYTHON_BIN" ]; then
     "$PYTHON_BIN" - "$SCRIPT_DIR/herdr/config.toml" "$HERDR_CFG_TARGET" "$DEFAULT_SHELL" "$PYTHON_FOR_HERDR" "$DRAWER_TARGET" <<'PY'
@@ -317,8 +407,29 @@ if command -v herdr >/dev/null 2>&1; then
     echo "  herdr config check: $(herdr config check 2>&1 | tr '\n' ' ')"
 fi
 if [ -n "$PYTHON_BIN" ]; then
-    "$PYTHON_BIN" -m py_compile "$DRAWER_TARGET"
-    echo "  drawer py_compile : OK"
+    "$PYTHON_BIN" -m py_compile "$DRAWER_TARGET" "$AGENTS_TARGET"
+    echo "  herdr py_compile  : OK"
+    if [ "$SKIP_HERDR_APP" -eq 0 ]; then
+        if "$PYTHON_BIN" -m json.tool "$HERDR_APP_SETTINGS" >/dev/null 2>&1; then
+            echo "  herdr-app settings: OK"
+        else
+            echo "  herdr-app settings: FAILED"
+        fi
+        if [ "$INSTALL_HERDR_APP_KEYS" -eq 1 ]; then
+            if "$PYTHON_BIN" -m json.tool "$HERDR_APP_KEYS" >/dev/null 2>&1; then
+                echo "  herdr-app keys    : OK"
+            else
+                echo "  herdr-app keys    : FAILED"
+            fi
+        fi
+    fi
+fi
+if [ "$SKIP_HERDR_APP" -eq 0 ] && command -v herdr-app >/dev/null 2>&1; then
+    if herdr-app status >/dev/null 2>&1; then
+        echo "  herdr-app status  : OK (running)"
+    else
+        echo "  herdr-app status  : not running"
+    fi
 fi
 
 echo

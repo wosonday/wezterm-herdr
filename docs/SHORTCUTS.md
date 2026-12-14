@@ -5,6 +5,7 @@ Hướng dẫn nhanh toàn bộ phím tắt và thao tác chuột cho hệ thố
 > **Nguyên tắc phân tầng (không đụng phím nhau):**
 > - **WezTerm (cửa sổ ngoài):** `Ctrl+Shift+...` hoặc vào chế độ `Ctrl+Shift+A`
 > - **Herdr TUI (workspace / agent):** `Ctrl+B ...`, `Alt+1..9`, `Ctrl+Alt+...`, `Ctrl+Shift+Alt+...`
+> - **Herdr Desktop (`herdr-app` độc lập):** phím trực tiếp không dùng prefix (`Alt+1..9`, `Ctrl+1..9`, `Alt+H/J/K/L`, `Ctrl+Shift+...`)
 > - **Shell (`pwsh` / `bash` / `zsh`):** `Ctrl+R`, `Ctrl+T`, `Tab`, `F2`, `↑`/`↓`
 
 ---
@@ -122,7 +123,54 @@ Mở ghép ở cạnh phải tab hiện tại (`FILES` ở trên, `CHANGES` ở 
 
 ---
 
-## 4. Shell CLI (`PowerShell 7` & `WSL / Linux Bash / Zsh`)
+## 4. Herdr Desktop App (`herdr-app`)
+
+Ứng dụng desktop GPUI độc lập (đi kèm `herdr-core` / `hc`), có sẵn sidebar `Spaces` & `Agents` (kèm sub-agent helpers) và panel `Files` / `Changes` tích hợp. Khác với Herdr TUI, `herdr-app` dùng phím tắt trực tiếp, **không cần prefix `Ctrl+B`**.
+
+### Spaces, Tabs & Panes
+
+| Phím tắt | Chức năng |
+|---|---|
+| `Alt+1` … `Alt+9` | Chuyển Space `1` … `9` |
+| `Ctrl+Shift+N` / `Shift+F2` | Tạo Space mới / Đổi tên Space |
+| `Ctrl+Shift+PgUp` / `Ctrl+Shift+PgDn` | Chuyển Space trước / sau |
+| `Ctrl+1` … `Ctrl+9` | Chuyển Tab `1` … `9` |
+| `Ctrl+Shift+T` / `Ctrl+Shift+W` | Tạo Tab mới / Đóng Tab hiện tại |
+| `F2` | Đổi tên Tab |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Tab sau / Tab trước |
+| `Ctrl+PgUp` / `Ctrl+PgDn` *(hoặc `Alt+[` / `Alt+]`)* | Tab trước / Tab sau |
+| `Alt+H` / `Alt+J` / `Alt+K` / `Alt+L` *(hoặc `Alt+←` / `Alt+→`)* | Chuyển focus pane (Trái / Xuống / Lên / Phải) |
+| `Alt+Shift+H` / `J` / `K` / `L` | Hoán đổi vị trí pane |
+| `Ctrl+Shift+O` / `Ctrl+Shift+E` | Chia pane phải (`right`) / chia pane dưới (`down`) |
+| `Ctrl+Shift+X` / `Ctrl+Shift+Z` | Đóng pane / Zoom pane |
+
+### Agents, Giao diện & Terminal
+
+| Phím tắt | Chức năng |
+|---|---|
+| `Alt+↑` / `Alt+↓` | Nhảy tới Agent trước / sau |
+| `Ctrl+Shift+B` | Ẩn/hiện sidebar |
+| `Ctrl+Shift+K` | Mở Picker |
+| `Ctrl+Shift+L` | Chuyển Layout (`Herdr`, `Terminals`, `Herdr 98`, ...) |
+| `Ctrl+Shift+P` | Mở Command Palette |
+| `Ctrl+,` | Mở Settings |
+| `Ctrl+?` / `Ctrl+Shift+/` / `Ctrl+Shift+?` | Mở Help |
+| `Ctrl++` / `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | Phóng to / Thu nhỏ / Reset zoom toàn app |
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` *(hoặc `Ctrl+Insert` / `Shift+Insert`)* | Copy / Paste |
+| `Ctrl+Shift+F` | Tìm kiếm trong terminal đang focus |
+| `Ctrl+V` | Paste ảnh từ clipboard (`terminal.paste_image`) |
+| `Ctrl+Backspace` | Xóa từ phía trước (`Ctrl+W`) |
+| `Ctrl+←` / `Ctrl+→` | Di chuyển con trỏ theo từ (`Esc+b` / `Esc+f`) |
+
+> **Lưu ý cho `herdr-app` (`~/.config/herdr-app` hoặc `$HERDR_APP_HOME`):**
+> - Sửa `settings.json` hoặc `keys.json` có hiệu lực **ngay lập tức** (live reload); nếu có lỗi cú pháp, ứng dụng giữ bản hợp lệ cuối và ghi chi tiết ra `settings.error` / `keys.error` / `layout.error` (kiểm tra nhanh bằng `herdr-app status`).
+> - Các layout & mod mặc định được ghi lại mỗi lần mở app — hãy dùng `herdr-app do layout.clone` hoặc `mod.clone` trước khi tùy biến.
+> - File `keys.json` chỉ được tự động nâng cấp phím mặc định mới khi còn nguyên bản gốc; chỉ dùng `-InstallHerdrAppKeys` / `--install-herdr-app-keys` khi bạn chủ động tự quản lý toàn bộ phím tắt.
+> - **`Ctrl+Alt+Shift+Esc`**: Phím khẩn cấp không thể gán lại — sao lưu layout hiện tại & `keys.json` thành `*.reset-<time>` và khôi phục về layout `main` mặc định.
+
+---
+
+## 5. Shell CLI (`PowerShell 7` & `WSL / Linux Bash / Zsh`)
 
 | Phím / Lệnh | Chức năng |
 |---|---|
@@ -138,7 +186,7 @@ Mở ghép ở cạnh phải tab hiện tại (`FILES` ở trên, `CHANGES` ở 
 
 ---
 
-## 5. Lưu ý nhanh khi thao tác
+## 6. Lưu ý nhanh khi thao tác
 
 - **Gõ tiếng Việt với EVKey64 / UniKey trong Herdr:**
   - **WezTerm (Windows):** đặt `use_ime = false` (tránh chữ ảo) và `allow_win32_input_mode = true` (để khớp `CSI ?9001h` / `windows_vti.rs` của Herdr; dùng `use_ime = true` trên Linux/macOS); Launch Menu tự chạy `chcp 65001` trước khi vào `herdr.exe`.
@@ -146,3 +194,4 @@ Mở ghép ở cạnh phải tab hiện tại (`FILES` ở trên, `CHANGES` ở 
 - **Reload nhanh sau khi chỉnh config:**
   - WezTerm: `Ctrl+Shift+R`
   - Herdr TUI: `Ctrl+B Shift+R` (hoặc chạy `herdr server reload-config` — không cần tắt `herdr server`).
+  - Herdr Desktop (`herdr-app`): tự động reload live sau khi lưu `settings.json` / `keys.json` (kiểm tra trạng thái bằng `herdr-app status`).
