@@ -80,7 +80,7 @@ config.font = wezterm.font_with_fallback({
     'JetBrains Mono',
     'Symbols Nerd Font Mono',
 })
-config.font_size = 9.0
+config.font_size = 10.0
 config.line_height = 1.0
 config.cell_width = 1.0
 config.adjust_window_size_when_changing_font_size = false
@@ -104,7 +104,7 @@ config.font_rules = {
 }
 
 -- Interface font for the Fancy Tab Bar, status areas, Command Palette, and CharSelect
-local BASE_BAR_FONT_SIZE = 10.5
+local BASE_BAR_FONT_SIZE = 9.5
 
 local BAR_FONT = wezterm.font_with_fallback({
     { family = 'Geist', weight = 'Medium' },
