@@ -142,7 +142,7 @@ Mở ghép ở cạnh phải tab hiện tại (`FILES` ở trên, `CHANGES` ở 
 
 - **Gõ tiếng Việt với EVKey64 / UniKey trong Herdr:**
   - **WezTerm (Windows):** đặt `use_ime = false` (tránh chữ ảo) và `allow_win32_input_mode = true` (để khớp `CSI ?9001h` / `windows_vti.rs` của Herdr; dùng `use_ime = true` trên Linux/macOS); Launch Menu tự chạy `chcp 65001` trước khi vào `herdr.exe`.
-  - **EVKey64 (`Trường hợp đặc biệt`):** đặt `wezterm-gui.exe` ở **Kiểu gõ: Telex** và **Cơ chế: Keyboard Hook** (không tạo chữ ảo nên gõ `/` trong agent ăn ngay). Nếu vẫn sót phím, mở **EVKey → Hệ thống** bật thêm **Gửi phím kiểu chuẩn**; giữ bàn phím Windows ở `ENG - US`. Nếu mới sửa config, detach Herdr (`Ctrl+B q`), đóng mở lại cửa sổ WezTerm rồi gắn lại.
+  - **EVKey64 (`Hệ thống` & `Trường hợp đặc biệt`):** **BỎ TÍCH** *Sử dụng Clipboard để gửi phím* (tránh EVKey bắn `Ctrl+V` làm agent báo `no image or video found in the clipboard`); trong *Trường hợp đặc biệt* đặt `wezterm-gui.exe` ở **Bảng mã: Mặc định/Unicode**, **Kiểu gõ: Telex** và **Cơ chế: Keyboard Hook** (không tạo chữ ảo, gõ `/` ăn ngay). Giữ bàn phím Windows ở `ENG - US`. Nếu vẫn sót phím khi gõ nhanh, bật thêm **Gửi phím kiểu chuẩn**.
 - **Reload nhanh sau khi chỉnh config:**
   - WezTerm: `Ctrl+Shift+R`
   - Herdr TUI: `Ctrl+B Shift+R` (hoặc chạy `herdr server reload-config` — không cần tắt `herdr server`).
